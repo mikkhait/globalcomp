@@ -1,7 +1,7 @@
 /**
  * Global Compensation Calculator Data
- * Version: 2.10.0
- * Last Updated: October 2026
+ * Version: 2.11.0
+ * Last Updated: December 2026
  * 
  * This file contains comprehensive compensation data for tech roles across different countries.
  * Data includes:
@@ -14,6 +14,18 @@
 
 export const compensationData = {
     releaseNotes: [
+        {
+            version: "2.11.0",
+            date: "December 2026",
+            major: [
+                "Refreshed FX rates to 2026-12-01 reference (USD per unit: EUR 1.0907, GBP 1.3056, CAD 0.7014, PLN 0.2455, UAH 0.0222; ECB/Frankfurter + NBU) — EUR (−3.46%) and PLN (−4.95%) drifted >2% since October"
+            ],
+            improvements: [
+                "Updated dataProvenance: FX asOf 2026-12-01, lastRefreshed December 2026",
+                "Deep-refresh audit: UK NI 2026/27 (GOV.UK) confirmed unchanged at employee 8% / employer 15% — provenance asOf rolled from 2025/26 to 6 Apr 2026–5 Apr 2027",
+                "Deep-refresh audit: CRA 2026 CPP 5.95% + EI 1.63% still in force through 31 Dec 2026; T4127-JAN 2027 published (CPP 5.75%, EI 1.64% / employer 2.296%, effective 1 Jan 2027) — numeric rates held until the January refresh; next UK full table review at 2027/28 changeover (Apr 2027)"
+            ]
+        },
         {
             version: "2.10.0",
             date: "October 2026",
@@ -298,14 +310,14 @@ export const compensationData = {
     
     exchangeRates: {
         USD: 1.0,
-        // Oct 2026 refresh: USD per unit of currency
-        // EUR/GBP/CAD/PLN from ECB reference rates via Frankfurter (date: 2026-10-01)
-        // UAH from National Bank of Ukraine (date: 2026-10-02; USD/UAH => inverted to USD per UAH)
-        EUR: 1.1298,
-        PLN: 0.2583,
-        UAH: 0.0223,
-        CAD: 0.7020,
-        GBP: 1.3234,
+        // Dec 2026 refresh: USD per unit of currency
+        // EUR/GBP/CAD/PLN from ECB reference rates via Frankfurter (date: 2026-12-01)
+        // UAH from National Bank of Ukraine (date: 2026-12-02; USD/UAH => inverted to USD per UAH)
+        EUR: 1.0907,
+        PLN: 0.2455,
+        UAH: 0.0222,
+        CAD: 0.7014,
+        GBP: 1.3056,
     },
     
     currencySymbols: {
@@ -480,7 +492,7 @@ export const compensationData = {
             },
             taxRates: {
                 incomeTax: 0.40,      // Higher rate band (20-45%)
-                socialSecurity: 0.08,  // Class 1 employee NI main rate (8%) for 2025/26 published table
+                socialSecurity: 0.08,  // Class 1 employee NI main rate (8%) for 2026/27 published table
                 other: 0.00           // Kept at 0 by default; use overrides for pensions/other deductions
             }
         }
@@ -543,31 +555,31 @@ export const compensationData = {
                 description: "Includes social security contributions for pension, health, unemployment and nursing care (21.15% for 2026, reflecting the raised GKV Zusatzbeitrag), statutory accident insurance (1.4%), and insolvency levy and other mandatory contributions (2.5%)"
             },
             uk: {
-                employerTax: 0.15,    // Employer NI per GOV.UK table for 6 Apr 2025–5 Apr 2026 (category A)
+                employerTax: 0.15,    // Employer NI per GOV.UK table for 6 Apr 2026–5 Apr 2027 (category A)
                 workersComp: 0.012,   // Employers' liability insurance (1-2%)
                 otherFees: 0.025,     // Apprenticeship levy, pension auto-enrollment
-                description: "Includes employer National Insurance contributions (15% per GOV.UK published 2025/26 contribution table for category A), employers' liability insurance (1.2%), apprenticeship levy, and pension auto-enrollment contributions (2.5%)"
+                description: "Includes employer National Insurance contributions (15% per GOV.UK published 2026/27 contribution table for category A), employers' liability insurance (1.2%), apprenticeship levy, and pension auto-enrollment contributions (2.5%)"
             }
         }
     },
 
     dataProvenance: {
-        lastRefreshed: "October 2026",
+        lastRefreshed: "December 2026",
         exchangeRates: {
             eurGbpCadPln: {
                 source: "Frankfurter API (ECB reference rates)",
-                asOf: "2026-10-01",
+                asOf: "2026-12-01",
                 note: "Weekend/holiday dates roll to last available ECB reference rate."
             },
             uah: {
                 source: "National Bank of Ukraine (NBU) JSON endpoint",
-                asOf: "02.10.2026",
+                asOf: "02.12.2026",
                 note: "NBU provides UAH per USD; dataset stores USD per UAH."
             }
         },
         taxesAndPayroll: {
-            uk: { source: "GOV.UK National Insurance rates and categories", asOf: "6 April 2025 to 5 April 2026" },
-            canada: { source: "Canada Revenue Agency payroll deduction tables (EI + CPP + CPP2)", asOf: "2026 (published Oct 2025)" }
+            uk: { source: "GOV.UK National Insurance rates and categories", asOf: "6 April 2026 to 5 April 2027" },
+            canada: { source: "Canada Revenue Agency payroll deduction tables (EI + CPP + CPP2)", asOf: "2026 in force through 31 Dec 2026; T4127-JAN 2027 published (CPP 5.75%, EI 1.64%, effective 1 Jan 2027) — rates not yet applied" }
         }
     },
     
