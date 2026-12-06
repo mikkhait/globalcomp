@@ -1,7 +1,7 @@
-id: ca-on
-name: Canada — Ontario
+id: ca-bc
+name: Canada — British Columbia
 country: CA
-subdivision: ON
+subdivision: BC
 currency: CAD
 costOfLiving:
   index: 74.2

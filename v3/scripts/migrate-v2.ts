@@ -33,7 +33,7 @@ const LOCATIONS: Record<LocationId, LocationMeta> = {
   pl: { v2: "poland", name: "Poland", country: "PL", currency: "PLN" },
   lt: { v2: "lithuania", name: "Lithuania", country: "LT", currency: "EUR" },
   sk: { v2: "slovakia", name: "Slovakia", country: "SK", currency: "EUR" },
-  "ca-on": { v2: "canada", name: "Canada — Ontario", country: "CA", subdivision: "ON", currency: "CAD" },
+  "ca-bc": { v2: "canada", name: "Canada — British Columbia", country: "CA", subdivision: "BC", currency: "CAD" },
   ua: { v2: "ukraine", name: "Ukraine", country: "UA", currency: "UAH" },
 };
 

@@ -1,5 +1,5 @@
 kind: legacy-flat
-location: ca-on
+location: ca-bc
 effectiveFrom: 2000-01-01
 employee:
   incomeTax: 0.335

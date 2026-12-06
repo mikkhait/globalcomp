@@ -16,7 +16,7 @@ const ds = loadDataset(join(import.meta.dirname, "../../data"));
 
 const V2_KEY: Record<LocationId, string> = {
   "us-ca": "usa", "us-ny": "usa", "us-tx": "usa", "us-wa": "usa",
-  uk: "uk", de: "germany", es: "spain", pl: "poland", lt: "lithuania", sk: "slovakia", "ca-on": "canada", ua: "ukraine",
+  uk: "uk", de: "germany", es: "spain", pl: "poland", lt: "lithuania", sk: "slovakia", "ca-bc": "canada", ua: "ukraine",
 };
 const POINTS: BandPoint[] = ["p25", "p50", "p75"];
 

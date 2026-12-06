@@ -15,7 +15,7 @@ const V2_TO_V3: Record<string, LocationId[]> = {
   poland: ["pl"],
   lithuania: ["lt"],
   slovakia: ["sk"],
-  canada: ["ca-on"],
+  canada: ["ca-bc"],
   ukraine: ["ua"],
 };
 
