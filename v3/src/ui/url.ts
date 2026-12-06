@@ -1,0 +1,61 @@
+import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type RoleId } from "../data/ids";
+import type { BandPoint } from "../engine/types";
+
+export type Screen = "role" | "compare" | "about";
+
+export interface UiState {
+  screen: Screen;
+  role?: RoleId;
+  level?: LevelId;
+  location?: LocationId;
+  bandPoint?: BandPoint;
+}
+
+const V2_COUNTRY: Record<string, LocationId> = {
+  usa: "us-ca",
+  canada: "ca-bc",
+  uk: "uk",
+  germany: "de",
+  spain: "es",
+  poland: "pl",
+  lithuania: "lt",
+  slovakia: "sk",
+  ukraine: "ua",
+};
+
+const isRole = (s: string): s is RoleId => (ROLE_IDS as readonly string[]).includes(s);
+const isLevel = (s: string): s is LevelId => (LEVEL_IDS as readonly string[]).includes(s);
+const isLocation = (s: string): s is LocationId => (LOCATION_IDS as readonly string[]).includes(s);
+const isPoint = (s: string): s is BandPoint => s === "p25" || s === "p50" || s === "p75";
+const isScreen = (s: string): s is Screen => s === "role" || s === "compare" || s === "about";
+
+export function parseSearch(qs: string): Partial<UiState> {
+  const p = new URLSearchParams(qs.startsWith("?") ? qs.slice(1) : qs);
+  const out: Partial<UiState> = {};
+  const role = p.get("role");
+  const level = p.get("level");
+  const location = p.get("location");
+  const country = p.get("country");
+  const bandPoint = p.get("bandPoint");
+  const screen = p.get("screen");
+  if (role && isRole(role)) out.role = role;
+  if (level && isLevel(level)) out.level = level;
+  if (location && isLocation(location)) out.location = location;
+  else if (country) {
+    const mapped = V2_COUNTRY[country];
+    if (mapped) out.location = mapped;
+  }
+  if (bandPoint && isPoint(bandPoint)) out.bandPoint = bandPoint;
+  if (screen && isScreen(screen)) out.screen = screen;
+  return out;
+}
+
+export function toSearch(state: UiState): string {
+  const p = new URLSearchParams();
+  p.set("screen", state.screen);
+  if (state.role) p.set("role", state.role);
+  if (state.level) p.set("level", state.level);
+  if (state.location) p.set("location", state.location);
+  if (state.bandPoint) p.set("bandPoint", state.bandPoint);
+  return `?${p.toString()}`;
+}

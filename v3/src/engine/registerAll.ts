@@ -1,0 +1,20 @@
+import { caBc } from "./jurisdictions/caBc";
+import { caFederal } from "./jurisdictions/caFederal";
+import { legacyFlat } from "./jurisdictions/legacyFlat";
+import { uk } from "./jurisdictions/uk";
+import { usCa } from "./jurisdictions/usCa";
+import { usFederal } from "./jurisdictions/usFederal";
+import { usNy } from "./jurisdictions/usNy";
+import { usTx } from "./jurisdictions/usTx";
+import { usWa } from "./jurisdictions/usWa";
+import { registerJurisdiction } from "./registry";
+
+registerJurisdiction(legacyFlat);
+registerJurisdiction(usFederal);
+registerJurisdiction(usCa);
+registerJurisdiction(usNy);
+registerJurisdiction(usTx);
+registerJurisdiction(usWa);
+registerJurisdiction(caFederal);
+registerJurisdiction(caBc);
+registerJurisdiction(uk);

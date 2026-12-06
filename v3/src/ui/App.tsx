@@ -1,0 +1,361 @@
+import { useEffect, useMemo, useState } from "preact/hooks";
+import compiled from "virtual:dataset";
+import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type RoleId } from "../data/ids";
+import { compute, hydrateDataset, todayLocal, toMajor, type BandPoint, type Result } from "../engine/browser";
+import { money, pct } from "./format";
+import { parseSearch, toSearch, type Screen, type UiState } from "./url";
+
+const ds = hydrateDataset(compiled);
+const STORE = "globalcomp-v3";
+
+const ROLE_LABEL: Record<RoleId, string> = {
+  engineer: "Engineer",
+  dataEngineer: "Data",
+  devOpsEngineer: "DevOps",
+  pm: "Product",
+  designer: "Design",
+};
+const LOC_META: Record<LocationId, { flag: string; label: string }> = {
+  "us-ca": { flag: "🇺🇸", label: "CA" },
+  "us-ny": { flag: "🇺🇸", label: "NY" },
+  "us-tx": { flag: "🇺🇸", label: "TX" },
+  "us-wa": { flag: "🇺🇸", label: "WA" },
+  "ca-bc": { flag: "🇨🇦", label: "BC" },
+  uk: { flag: "🇬🇧", label: "UK" },
+  de: { flag: "🇩🇪", label: "DE" },
+  es: { flag: "🇪🇸", label: "ES" },
+  pl: { flag: "🇵🇱", label: "PL" },
+  lt: { flag: "🇱🇹", label: "LT" },
+  sk: { flag: "🇸🇰", label: "SK" },
+  ua: { flag: "🇺🇦", label: "UA" },
+};
+
+function loadInitial(): UiState {
+  let stored: Partial<UiState> = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<UiState>;
+  } catch {
+    stored = {};
+  }
+  const url = parseSearch(window.location.search);
+  return {
+    screen: url.screen ?? stored.screen ?? "role",
+    role: url.role ?? stored.role,
+    level: url.level ?? stored.level,
+    location: url.location ?? stored.location,
+    bandPoint: url.bandPoint ?? stored.bandPoint ?? "p50",
+  };
+}
+
+export function App() {
+  const [state, setState] = useState<UiState>(loadInitial);
+  const [gross, setGross] = useState("");
+  const [bonus, setBonus] = useState("0");
+  const [size, setSize] = useState<"small" | "established">("established");
+
+  useEffect(() => {
+    localStorage.setItem(STORE, JSON.stringify(state));
+    const qs = toSearch(state);
+    if (window.location.search !== qs) history.replaceState(null, "", qs);
+  }, [state]);
+
+  const result = useMemo(() => {
+    if (!state.role || !state.level || !state.location) return { ok: false as const, error: null as string | null };
+    const custom = gross.trim() === "" ? undefined : Number(gross);
+    try {
+      const r = compute(
+        {
+          location: state.location,
+          role: state.role,
+          level: state.level,
+          model: "employee",
+          date: todayLocal(),
+          bandPoint: custom === undefined ? (state.bandPoint ?? "p50") : undefined,
+          gross: custom,
+          bonusPct: Number(bonus) || 0,
+          employerSize: size,
+        },
+        ds,
+      );
+      return { ok: true as const, value: r };
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      return { ok: false as const, error: msg };
+    }
+  }, [state.role, state.level, state.location, state.bandPoint, gross, bonus, size]);
+
+  const set = (patch: Partial<UiState>) => setState((s) => ({ ...s, ...patch }));
+
+  return (
+    <div class="app">
+      <header class="top">
+        <h1>Global Compensation</h1>
+        <nav class="tabs" aria-label="Screens">
+          {(["role", "compare", "about"] as Screen[]).map((s) => (
+            <button type="button" class={state.screen === s ? "tab on" : "tab"} onClick={() => set({ screen: s })}>
+              {s === "role" ? "Role cost" : s === "compare" ? "Compare" : "About"}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {state.screen === "role" && (
+        <RoleCost state={state} set={set} result={result} gross={gross} setGross={setGross} bonus={bonus} setBonus={setBonus} size={size} setSize={setSize} />
+      )}
+      {state.screen === "compare" && <Compare state={state} set={set} />}
+      {state.screen === "about" && <About result={result.ok ? result.value : null} />}
+    </div>
+  );
+}
+
+function Chips<T extends string>(props: {
+  label: string;
+  value?: T;
+  options: { id: T; label: string; extra?: string }[];
+  onChange: (id: T) => void;
+  kind: "chip" | "seg";
+}) {
+  return (
+    <div class="chip-fieldset" role="group" aria-label={props.label}>
+      <div class="form-label">{props.label}</div>
+      <div class={props.kind === "seg" ? "seg-control" : "chip-grid"} role="radiogroup" aria-label={props.label}>
+        {props.options.map((o) => (
+          <button
+            type="button"
+            class={props.kind === "seg" ? "seg-btn" : "chip"}
+            role="radio"
+            aria-checked={props.value === o.id}
+            onClick={() => props.onChange(o.id)}
+          >
+            {o.extra && <span class="flag">{o.extra}</span>}
+            <span>{o.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RoleCost(props: {
+  state: UiState;
+  set: (p: Partial<UiState>) => void;
+  result: { ok: true; value: Result } | { ok: false; error: string | null };
+  gross: string;
+  setGross: (s: string) => void;
+  bonus: string;
+  setBonus: (s: string) => void;
+  size: "small" | "established";
+  setSize: (s: "small" | "established") => void;
+}) {
+  const { state, set, result } = props;
+  return (
+    <main class="role-cost">
+      <Chips
+        label="Role"
+        kind="chip"
+        value={state.role}
+        onChange={(role: RoleId) => set({ role })}
+        options={ROLE_IDS.map((id) => ({ id, label: ROLE_LABEL[id] }))}
+      />
+      <Chips
+        label="Level"
+        kind="seg"
+        value={state.level}
+        onChange={(level: LevelId) => set({ level })}
+        options={LEVEL_IDS.map((id) => ({ id, label: id }))}
+      />
+      <Chips
+        label="Location"
+        kind="chip"
+        value={state.location}
+        onChange={(location: LocationId) => set({ location })}
+        options={LOCATION_IDS.map((id) => ({ id, label: LOC_META[id].label, extra: LOC_META[id].flag }))}
+      />
+
+      {result.ok && (
+        <section class="hero-card" aria-live="polite">
+          <div class="hero-label">Annual cost to the company</div>
+          <div class="hero-value">{money(toMajor(result.value.employer.totalCost), result.value.currency)}</div>
+          <div class="hero-sub">Take-home {money(toMajor(result.value.employee.net), result.value.currency)} · effective tax {pct(result.value.employee.effectiveRate)}</div>
+          <div class="hero-meta">
+            Band {result.value.band.point.toUpperCase()} · {result.value.band.confidence}
+            {result.value.band.confidence === "unverified" ? " (legacy v2)" : ""}
+          </div>
+        </section>
+      )}
+      {!result.ok && result.error && <p class="error" role="alert">{result.error}</p>}
+      {!result.ok && !result.error && <p class="hint">Pick role, level, and location.</p>}
+
+      {result.ok && (
+        <>
+          <div class="points" role="group" aria-label="Band point">
+            {(["p25", "p50", "p75"] as BandPoint[]).map((p) => (
+              <button type="button" class={state.bandPoint === p && !props.gross ? "on" : ""} onClick={() => { props.setGross(""); set({ bandPoint: p }); }}>
+                {p.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <details class="advanced">
+            <summary>Advanced</summary>
+            <label>
+              Custom gross
+              <input type="number" min="1" value={props.gross} onInput={(e) => props.setGross((e.target as HTMLInputElement).value)} />
+            </label>
+            <label>
+              Bonus %
+              <input type="number" min="0" max="1000" value={props.bonus} onInput={(e) => props.setBonus((e.target as HTMLInputElement).value)} />
+            </label>
+            <label>
+              Employer size
+              <select value={props.size} onChange={(e) => props.setSize((e.target as HTMLSelectElement).value as "small" | "established")}>
+                <option value="established">Established</option>
+                <option value="small">Small</option>
+              </select>
+            </label>
+          </details>
+          <Lines title="Employee" result={result.value} />
+          <Lines title="Employer" result={result.value} employer />
+          {result.value.stale.length > 0 && (
+            <p class="warn">Stale rules: {result.value.stale.map((s) => `${s.component} (next due ${s.expectedNextFrom})`).join("; ")}</p>
+          )}
+          {result.value.notModelled.length > 0 && (
+            <ul class="notes">
+              {result.value.notModelled.map((n) => (
+                <li key={n.id}>
+                  Not modelled — {n.label}: {n.reason}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
+
+function Lines(props: { title: string; result: Result; employer?: boolean }) {
+  const { result } = props;
+  const rows = props.employer
+    ? [...result.employer.contributions, result.employer.overhead]
+    : [...result.employee.incomeTax, ...result.employee.social];
+  return (
+    <section>
+      <h2>{props.title}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Line</th>
+            <th>Amount</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((l) => (
+            <tr key={l.id}>
+              <td>{l.label}</td>
+              <td>{money(toMajor(l.amount), result.currency)}</td>
+              <td>
+                {l.source.name}
+                {l.source.url ? (
+                  <>
+                    {" "}
+                    <a href={l.source.url} target="_blank" rel="noreferrer">
+                      link
+                    </a>
+                  </>
+                ) : null}{" "}
+                <time>{l.source.asOf}</time>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) {
+  const { state, set } = props;
+  if (!state.role || !state.level) {
+    return <p class="hint">Pick a role and level on Role cost first.</p>;
+  }
+  const rows = LOCATION_IDS.map((location) => {
+    try {
+      const r = compute(
+        { location, role: state.role!, level: state.level!, model: "employee", date: todayLocal(), bandPoint: state.bandPoint ?? "p50" },
+        ds,
+      );
+      return { location, r, err: null as string | null };
+    } catch (e) {
+      return { location, r: null, err: e instanceof Error ? e.message : String(e) };
+    }
+  });
+  return (
+    <main>
+      <p>
+        {ROLE_LABEL[state.role]} {state.level} at { (state.bandPoint ?? "p50").toUpperCase() }
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Location</th>
+            <th>Company cost</th>
+            <th>Take-home</th>
+            <th>Gross</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.location} class={state.location === row.location ? "hilite" : undefined}>
+              <td>
+                <button type="button" class="linkish" onClick={() => set({ location: row.location, screen: "role" })}>
+                  {LOC_META[row.location].flag} {ds.locations.get(row.location)?.name ?? row.location}
+                </button>
+              </td>
+              {row.r ? (
+                <>
+                  <td>{money(toMajor(row.r.employer.totalCost), row.r.currency)}</td>
+                  <td>{money(toMajor(row.r.employee.net), row.r.currency)}</td>
+                  <td>{money(toMajor(row.r.gross), row.r.currency)}</td>
+                </>
+              ) : (
+                <td colSpan={3}>{row.err}</td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </main>
+  );
+}
+
+function About(props: { result: Result | null }) {
+  const sources = props.result?.rulesUsed ?? [];
+  return (
+    <main>
+      <p>v3.0.0 — tax engine in the browser. Bands are still legacy v2.11.0 until Plan 3. Six locations use real tax rules (US CA/NY/TX/WA, BC, UK); the rest use v2 flat rates.</p>
+      <p>FX snapshot {ds.fx.month}.</p>
+      <h2>Rules used (last compute)</h2>
+      {sources.length === 0 ? (
+        <p class="hint">Run a Role cost first.</p>
+      ) : (
+        <ul>
+          {sources.map((s, i) => (
+            <li key={i}>
+              {s.component ?? s.location} · {s.kind} from {s.effectiveFrom} · {s.source.name} ({s.source.asOf}
+              {s.source.verified ? ", verified" : ", unverified"})
+              {s.source.url ? (
+                <>
+                  {" "}
+                  <a href={s.source.url} target="_blank" rel="noreferrer">
+                    source
+                  </a>
+                </>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}

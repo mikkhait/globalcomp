@@ -1,6 +1,6 @@
 {
   "name": "globalcomp-v3",
-  "version": "3.0.0-dev",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,19 +9,25 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 8080 --host",
     "migrate": "tsx scripts/migrate-v2.ts",
     "data:check": "tsx scripts/compile-data.ts --check",
     "data:build": "tsx scripts/compile-data.ts",
     "report:v2-diff": "tsx scripts/v2-diff-report.ts"
   },
   "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
     "@types/node": "*",
     "fast-check": "^4.11.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "preact": "^11.3.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   }
