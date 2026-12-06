@@ -1,0 +1,29 @@
+role: pm
+location: us-wa
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 87550
+    p50: 105575
+    p75: 123600
+  L3:
+    p25: 123600
+    p50: 144200
+    p75: 164800
+  L4:
+    p25: 154500
+    p50: 177675
+    p75: 200850
+  L5:
+    p25: 175100
+    p50: 211150
+    p75: 247200
+  L6:
+    p25: 206000
+    p50: 242050
+    p75: 278100

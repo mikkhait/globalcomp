@@ -1,0 +1,16 @@
+kind: legacy-flat
+location: uk
+effectiveFrom: 2000-01-01
+employee:
+  incomeTax: 0.4
+  socialSecurity: 0.08
+  other: 0
+employer:
+  employerTax: 0.15
+  workersComp: 0.012
+  otherFees: 0.025
+  description: Includes employer National Insurance contributions (15% per GOV.UK published 2026/27 contribution table for category A), employers' liability insurance (1.2%), apprenticeship levy, and pension auto-enrollment contributions (2.5%)
+source:
+  name: legacy v2.11.0 — unverified
+  asOf: 2026-12-01
+  verified: false

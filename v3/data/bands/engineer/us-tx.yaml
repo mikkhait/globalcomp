@@ -1,0 +1,29 @@
+role: engineer
+location: us-tx
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 92700
+    p50: 108150
+    p75: 123600
+  L3:
+    p25: 123600
+    p50: 141625
+    p75: 159650
+  L4:
+    p25: 159650
+    p50: 180250
+    p75: 200850
+  L5:
+    p25: 200850
+    p50: 224025
+    p75: 247200
+  L6:
+    p25: 247200
+    p50: 278100
+    p75: 309000

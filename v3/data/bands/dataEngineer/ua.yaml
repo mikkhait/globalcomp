@@ -1,0 +1,34 @@
+role: dataEngineer
+location: ua
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+  - name: Djinni salaries (v2 reference)
+    url: https://djinni.co/salaries/
+    asOf: 2025-11-01
+    verified: false
+    sample: last 30 days
+levels:
+  L2:
+    p25: 14100
+    p50: 17250
+    p75: 20400
+  L3:
+    p25: 20400
+    p50: 24500
+    p75: 28600
+  L4:
+    p25: 28600
+    p50: 34150
+    p75: 39700
+  L5:
+    p25: 39700
+    p50: 47150
+    p75: 54600
+  L6:
+    p25: 54600
+    p50: 62650
+    p75: 70700

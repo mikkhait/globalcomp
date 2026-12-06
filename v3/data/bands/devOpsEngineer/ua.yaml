@@ -1,0 +1,34 @@
+role: devOpsEngineer
+location: ua
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+  - name: Djinni salaries (v2 reference)
+    url: https://djinni.co/salaries/
+    asOf: 2025-11-01
+    verified: false
+    sample: last 30 days
+levels:
+  L2:
+    p25: 13400
+    p50: 16400
+    p75: 19400
+  L3:
+    p25: 19400
+    p50: 23100
+    p75: 26800
+  L4:
+    p25: 26800
+    p50: 32050
+    p75: 37300
+  L5:
+    p25: 37200
+    p50: 44650
+    p75: 52100
+  L6:
+    p25: 52100
+    p50: 59550
+    p75: 67000

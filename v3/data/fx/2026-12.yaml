@@ -1,0 +1,16 @@
+month: 2026-12
+usdPerUnit:
+  EUR: 1.0907
+  PLN: 0.2455
+  UAH: 0.0222
+  CAD: 0.7014
+  GBP: 1.3056
+sources:
+  - name: Frankfurter API (ECB reference rates) — EUR, GBP, CAD, PLN
+    url: https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,GBP,CAD,PLN
+    asOf: 2026-12-01
+    verified: true
+  - name: National Bank of Ukraine — UAH
+    url: https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=USD&json
+    asOf: 2026-12-02
+    verified: true

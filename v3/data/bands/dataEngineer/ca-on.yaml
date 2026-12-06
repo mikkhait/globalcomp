@@ -1,0 +1,29 @@
+role: dataEngineer
+location: ca-on
+currency: CAD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 87550
+    p50: 100425
+    p75: 113300
+  L3:
+    p25: 113300
+    p50: 128750
+    p75: 144200
+  L4:
+    p25: 144200
+    p50: 162225
+    p75: 180250
+  L5:
+    p25: 180250
+    p50: 206000
+    p75: 231750
+  L6:
+    p25: 231750
+    p50: 260075
+    p75: 288400

@@ -1,0 +1,29 @@
+role: dataEngineer
+location: us-wa
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 97850
+    p50: 113300
+    p75: 128750
+  L3:
+    p25: 128750
+    p50: 146775
+    p75: 164800
+  L4:
+    p25: 164800
+    p50: 185400
+    p75: 206000
+  L5:
+    p25: 206000
+    p50: 231750
+    p75: 257500
+  L6:
+    p25: 257500
+    p50: 288400
+    p75: 319300

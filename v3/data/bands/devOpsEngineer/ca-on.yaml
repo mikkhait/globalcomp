@@ -1,0 +1,29 @@
+role: devOpsEngineer
+location: ca-on
+currency: CAD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 82400
+    p50: 95275
+    p75: 108150
+  L3:
+    p25: 108150
+    p50: 123600
+    p75: 139050
+  L4:
+    p25: 139050
+    p50: 157075
+    p75: 175100
+  L5:
+    p25: 175100
+    p50: 200850
+    p75: 226600
+  L6:
+    p25: 226600
+    p50: 252350
+    p75: 278100

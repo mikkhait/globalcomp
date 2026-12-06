@@ -1,0 +1,29 @@
+role: designer
+location: de
+currency: EUR
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 53560
+    p50: 61285
+    p75: 69010
+  L3:
+    p25: 69010
+    p50: 79310
+    p75: 89610
+  L4:
+    p25: 89610
+    p50: 101455
+    p75: 113300
+  L5:
+    p25: 113300
+    p50: 128750
+    p75: 144200
+  L6:
+    p25: 144200
+    p50: 164800
+    p75: 185400

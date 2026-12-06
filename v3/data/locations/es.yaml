@@ -1,0 +1,24 @@
+id: es
+name: Spain
+country: ES
+currency: EUR
+costOfLiving:
+  index: 57.4
+  rent:
+    min: 920
+    max: 1850
+  meal: 15
+  transport: 54
+  utilities: 170
+  source:
+    name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+overhead:
+  monthly: 850
+  currency: USD
+  source:
+    name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+notes: Spain salaries typically paid in 14 installments; Barcelona and Madrid remain above national medians. Fast refresh (~3%) and November 2025 FX incorporated.

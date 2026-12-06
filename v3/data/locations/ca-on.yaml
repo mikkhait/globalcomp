@@ -1,0 +1,25 @@
+id: ca-on
+name: Canada — Ontario
+country: CA
+subdivision: ON
+currency: CAD
+costOfLiving:
+  index: 74.2
+  rent:
+    min: 2150
+    max: 3050
+  meal: 29
+  transport: 145
+  utilities: 225
+  source:
+    name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+overhead:
+  monthly: 850
+  currency: USD
+  source:
+    name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+notes: Toronto/Vancouver/Montreal lead ranges. Fast refresh (~3%) with CAD/USD November 2025 rate applied.

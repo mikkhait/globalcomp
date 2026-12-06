@@ -1,0 +1,29 @@
+role: designer
+location: uk
+currency: GBP
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 36050
+    p50: 41200
+    p75: 46350
+  L3:
+    p25: 46350
+    p50: 54075
+    p75: 61800
+  L4:
+    p25: 61800
+    p50: 71070
+    p75: 80340
+  L5:
+    p25: 56000
+    p50: 64000
+    p75: 72000
+  L6:
+    p25: 72000
+    p50: 84000
+    p75: 96000

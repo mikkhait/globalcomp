@@ -1,0 +1,24 @@
+id: lt
+name: Lithuania
+country: LT
+currency: EUR
+costOfLiving:
+  index: 49.5
+  rent:
+    min: 720
+    max: 1450
+  meal: 13
+  transport: 52
+  utilities: 210
+  source:
+    name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+overhead:
+  monthly: 850
+  currency: USD
+  source:
+    name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+notes: Lithuania's IT sector continues steady growth with demand for engineers and data talent. Fast refresh applied (~3%) with November 2025 market context and updated EUR/USD.

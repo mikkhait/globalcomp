@@ -1,0 +1,29 @@
+role: engineer
+location: es
+currency: EUR
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 25750
+    p50: 30900
+    p75: 36050
+  L3:
+    p25: 36050
+    p50: 43775
+    p75: 51500
+  L4:
+    p25: 51500
+    p50: 59225
+    p75: 66950
+  L5:
+    p25: 66950
+    p50: 74675
+    p75: 82400
+  L6:
+    p25: 82400
+    p50: 90125
+    p75: 97850
