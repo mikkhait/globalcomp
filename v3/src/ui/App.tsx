@@ -127,8 +127,7 @@ function Chips<T extends string>(props: {
             aria-checked={props.value === o.id}
             onClick={() => props.onChange(o.id)}
           >
-            {o.extra && <span class="flag">{o.extra}</span>}
-            <span>{o.label}</span>
+            {o.extra ? `${o.extra} ${o.label}` : o.label}
           </button>
         ))}
       </div>
@@ -336,7 +335,8 @@ function About(props: { result: Result | null }) {
   const sources = props.result?.rulesUsed ?? [];
   return (
     <main>
-      <p>v3.0.0 — tax engine in the browser. Bands are still legacy v2.11.0 until Plan 3. Six locations use real tax rules (US CA/NY/TX/WA, BC, UK); the rest use v2 flat rates.</p>
+      <h2>Release notes</h2>
+      <p>v3.0.0 — tax engine in the browser. Real tax for California, New York, Texas, Washington, British Columbia, UK. Other countries still use v2 flat rates. Bands are still legacy v2.11.0.</p>
       <p>FX snapshot {ds.fx.month}.</p>
       <h2>Rules used (last compute)</h2>
       {sources.length === 0 ? (

@@ -18,7 +18,11 @@ body { margin: 0; }
 .tab, .chip, .seg-btn, .points button, .linkish {
   -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
-.tab > *, .chip > *, .seg-btn > *, .chip .flag { pointer-events: none; }
+.tab.on, .chip[aria-checked="true"], .seg-btn[aria-checked="true"], .points button.on {
+  border-color: var(--accent);
+  background: #1d4ed8;
+  box-shadow: 0 0 0 2px #93c5fd;
+}
 .tab, .chip, .seg-btn, .points button {
   min-height: 44px;
   border: 1px solid #2c3a4d;
@@ -28,10 +32,6 @@ body { margin: 0; }
   padding: 0.4rem 0.7rem;
   font: inherit;
   cursor: pointer;
-}
-.tab.on, .chip[aria-checked="true"], .seg-btn[aria-checked="true"], .points button.on {
-  border-color: var(--accent);
-  background: #15315a;
 }
 .chip-fieldset { margin-bottom: 0.9rem; }
 .form-label { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.4rem; }
