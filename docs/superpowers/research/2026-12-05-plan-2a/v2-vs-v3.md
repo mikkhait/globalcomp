@@ -12,6 +12,7 @@ Employer taxes exclude the fixed overhead ($850/mo in both). Salaries are v2's b
 | L4 | $180,250 | $103,373 | $119,750 | +15.8% | $22,441 | $14,181 | -36.8% | $202,691 | $194,431 | -4.1% |
 | L6 | $278,100 | $159,490 | $176,367 | +10.6% | $34,623 | $15,863 | -54.2% | $312,723 | $293,963 | -6.0% |
 
+- Not modelled: California workers' compensation insurance — bought from private insurers; no published state rate.
 
 ## United States — New York (us-federal + us-ny)
 
@@ -21,6 +22,8 @@ Employer taxes exclude the fixed overhead ($850/mo in both). Salaries are v2's b
 | L4 | $180,250 | $103,373 | $117,310 | +13.5% | $22,441 | $15,511 | -30.9% | $202,691 | $195,761 | -3.4% |
 | L6 | $278,100 | $159,490 | $172,167 | +7.9% | $34,623 | $17,780 | -48.6% | $312,723 | $295,880 | -5.4% |
 
+- Not modelled: New York workers' compensation insurance — bought from private insurers or the NYSIF; no published state rate.
+- Partly unverified: us-ny 2026-01-01 (see the data file's notes).
 
 ## United States — Texas (us-federal + us-tx)
 
@@ -30,6 +33,7 @@ Employer taxes exclude the fixed overhead ($850/mo in both). Salaries are v2's b
 | L4 | $180,250 | $103,373 | $134,467 | +30.1% | $22,441 | $14,074 | -37.3% | $202,691 | $194,324 | -4.1% |
 | L6 | $278,100 | $159,490 | $201,456 | +26.3% | $34,623 | $15,756 | -54.5% | $312,723 | $293,856 | -6.0% |
 
+- Not modelled: Texas workers' compensation insurance — elective in Texas (employers may be non-subscribers); private insurance, no published rate.
 
 ## United States — Washington (us-federal + us-wa)
 

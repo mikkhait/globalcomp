@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { mulRate, toMinor, type Minor } from "../money";
 import type { Jurisdiction, RulesFor } from "../types";
-import { capped, CappedRate, lineMaker } from "./usStates";
+import { capped, CappedRate, lineMaker, workersCompNotModelled } from "./usStates";
 
 const Schedule = z
   .array(z.object({ over: z.number().nonnegative(), base: z.number().nonnegative(), rate: z.number().min(0).max(1) }))
@@ -78,6 +78,7 @@ export const usNy: Jurisdiction<UsNyParams> = {
         line("ny-ui", "NY unemployment insurance (new-employer normal rate)", capped(gross, p.ui)),
         line("ny-mctmt", "Metropolitan Commuter Transportation Mobility Tax (NYC)", mulRate(gross, mctmtRate)),
       ],
+      notModelled: [workersCompNotModelled("ny-workers-comp", "New York", "bought from private insurers or the NYSIF; no published state rate")],
     };
   },
 };

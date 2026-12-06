@@ -2,7 +2,7 @@
 import { z } from "zod";
 import type { Minor } from "../money";
 import type { Jurisdiction, RulesFor } from "../types";
-import { capped, CappedRate, lineMaker } from "./usStates";
+import { capped, CappedRate, lineMaker, workersCompNotModelled } from "./usStates";
 
 export const UsTxParams = z.object({ ui: CappedRate });
 export type UsTxParams = z.infer<typeof UsTxParams>;
@@ -16,6 +16,7 @@ export const usTx: Jurisdiction<UsTxParams> = {
       incomeTax: [],
       social: [],
       employer: [line("tx-ui", "Texas unemployment tax (entry-level rate)", capped(gross, rules.params.ui))],
+      notModelled: [workersCompNotModelled("tx-workers-comp", "Texas", "elective in Texas (employers may be non-subscribers); private insurance, no published rate")],
     };
   },
 };

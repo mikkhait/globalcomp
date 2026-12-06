@@ -5,7 +5,7 @@ import { applyBrackets } from "../primitives";
 import { band, bracketsFromYaml } from "../taxlib";
 import type { Jurisdiction, RulesFor } from "../types";
 import { BracketsYaml } from "./usFederal";
-import { capped, CappedRate, lineMaker } from "./usStates";
+import { capped, CappedRate, lineMaker, workersCompNotModelled } from "./usStates";
 
 export const UsCaParams = z.object({
   standardDeduction: z.number().nonnegative(),
@@ -38,6 +38,7 @@ export const usCa: Jurisdiction<UsCaParams> = {
         line("ca-ett", "CA Employment Training Tax", capped(gross, p.ett)),
         line("ca-futa-credit-reduction", "FUTA credit reduction (California)", capped(gross, p.futaCreditReduction)),
       ],
+      notModelled: [workersCompNotModelled("ca-workers-comp", "California", "bought from private insurers; no published state rate")],
     };
   },
 };

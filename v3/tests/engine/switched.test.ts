@@ -27,6 +27,19 @@ describe("switched locations", () => {
     });
   }
 
+  it("New York rules are marked unverified (NYC uses the 2025 schedule; UI rate unverified)", () => {
+    for (const rs of ds.componentRules.get("us-ny")!) expect(rs.source.verified, rs.effectiveFrom).toBe(false);
+    const r = compute({ location: "us-ny", role: "engineer", level: "L4", model: "employee", date: "2026-12-05" }, ds);
+    expect(r.employee.incomeTax.find((l) => l.id === "nyc-income-tax")!.source.verified).toBe(false);
+  });
+
+  for (const [location, id] of [["us-ca", "ca-workers-comp"], ["us-ny", "ny-workers-comp"], ["us-tx", "tx-workers-comp"]] as const) {
+    it(`${location} lists workers' comp as not modelled`, () => {
+      const r = compute({ location, role: "engineer", level: "L4", model: "employee", date: "2026-12-05" }, ds);
+      expect(r.notModelled.map((n) => n.id)).toContain(id);
+    });
+  }
+
   it("a 2027 California scenario flags the stale CA rules end to end", () => {
     const r = compute({ location: "us-ca", role: "engineer", level: "L4", model: "employee", date: "2027-03-01" }, ds);
     expect(r.stale.map((x) => x.component)).toEqual(["us-ca"]);

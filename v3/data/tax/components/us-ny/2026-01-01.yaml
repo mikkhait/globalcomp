@@ -6,8 +6,9 @@ source:
   name: "NY Tax Law §601(c)(1)(B)(vii) single schedule and §601(d-5)(3) recapture"
   url: "https://www.nysenate.gov/legislation/laws/TAX/601"
   asOf: "2026-12-06"
-  verified: true
+  verified: false
 notes: >-
+  verified: false because the NYC schedule is the 2025 proxy and the UI rate is unverified; the NYS schedule and recapture are verbatim statute.
   Standard deduction (single) $8,000: Tax Law §614. NYC schedule is the 2025 IT-201-I resident schedule
   (https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf) — the 2026 NYC filing schedule is unpublished; unverified for 2026.
   PFL 0.432% max $411.91: https://paidfamilyleave.ny.gov/2026 (verified). SDI 0.5% max $0.60/week = $31.20/yr: WCL §209.
