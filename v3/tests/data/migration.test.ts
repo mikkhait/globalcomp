@@ -58,6 +58,10 @@ describe("v2 → v3 migration", () => {
     expect(ds.content.roles.pm!.L4!.title).toBe(v2.roleDefinitions.productManager.l4.title);
   });
 
+  it("writes legacy tax only for locations without tax components", () => {
+    expect([...ds.rules.keys()].sort()).toEqual(["de", "es", "lt", "pl", "sk", "ua"]);
+  });
+
   it("marks every migrated tax rule set and band as unverified", () => {
     for (const list of ds.rules.values()) for (const r of list) expect(r.source.verified).toBe(false);
     for (const b of ds.bands.values()) expect(b.sources[0]!.verified).toBe(false);

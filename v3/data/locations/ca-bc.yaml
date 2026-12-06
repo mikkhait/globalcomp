@@ -23,3 +23,6 @@ overhead:
     asOf: 2026-12-01
     verified: false
 notes: Toronto/Vancouver/Montreal lead ranges. Fast refresh (~3%) with CAD/USD November 2025 rate applied.
+taxComponents:
+  - ca-federal
+  - ca-bc
