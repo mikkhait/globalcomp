@@ -1,0 +1,21 @@
+{
+ "_note": "Transcribed from the UK research subagent result (grok-4.6, 2026-12-05); its transcript log was truncated. Values and URLs as reported; spot-checked items listed in VERIFICATION.md.",
+ "parameters": [
+  {"jurisdiction": "England", "year": "2026/27", "name": "personal_allowance", "value": 12570, "unit": "GBP", "url": "https://www.gov.uk/income-tax-rates"},
+  {"jurisdiction": "England", "year": "2026/27", "name": "personal_allowance_taper", "value": {"income_limit": 100000, "rule": "£1 per £2 above limit"}, "unit": "GBP", "url": "https://www.gov.uk/income-tax-rates"},
+  {"jurisdiction": "England", "year": "2026/27", "name": "bands", "value": {"basic_rate_band": 37700, "basic": 0.20, "higher": 0.40, "additional_threshold": 125140, "additional": 0.45}, "unit": "GBP / rate", "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"},
+  {"jurisdiction": "UK", "year": "2026/27", "name": "employee_ni", "value": {"primary_threshold": 12570, "upper_earnings_limit": 50270, "main_rate": 0.08, "rate_above_uel": 0.02}, "unit": "GBP per year / rate", "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"},
+  {"jurisdiction": "UK", "year": "2026/27", "name": "employer_ni", "value": {"secondary_threshold": 5000, "rate": 0.15}, "unit": "GBP per year / rate", "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"},
+  {"jurisdiction": "UK", "year": "2026/27", "name": "employment_allowance", "value": 10500, "unit": "GBP per employer per year (company-level)", "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"},
+  {"jurisdiction": "UK", "year": "2026/27", "name": "apprenticeship_levy", "value": {"rate": 0.005, "allowance": 15000, "pay_bill_threshold": 3000000}, "unit": "rate / GBP", "url": "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"},
+  {"jurisdiction": "UK", "year": "2026/27", "name": "pension_auto_enrolment", "value": {"employer_min": 0.03, "employee_min": 0.05, "qualifying_lower": 6240, "qualifying_upper": 50270}, "unit": "rate / GBP", "url": "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627"},
+  {"jurisdiction": "England", "year": "2027/28", "name": "income_tax_frozen", "value": {"personal_allowance": 12570, "income_limit": 100000, "basic_rate_band": 37700, "higher_rate_threshold": 50270, "additional_threshold": 125140, "rates": [0.20, 0.40, 0.45]}, "unit": "GBP / rate", "url": "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances"},
+  {"jurisdiction": "UK", "year": "2027/28", "name": "employee_ni", "value": {"primary_threshold": 12570, "upper_earnings_limit": 50270, "main_rate": 0.08, "rate_above_uel": 0.02}, "unit": "GBP per year / rate", "url": "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances"},
+  {"jurisdiction": "UK", "year": "2027/28", "name": "employer_ni", "value": {"secondary_threshold_weekly": 96, "rate": 0.15}, "unit": "GBP per week / rate", "url": "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances"},
+  {"jurisdiction": "UK", "year": "2027/28", "name": "pension_auto_enrolment", "value": {"employer_min": 0.03, "employee_min": 0.05, "qualifying_lower": 6240, "qualifying_upper": 50270}, "unit": "rate / GBP", "url": "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-2027-to-2028/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-2027-to-2028"}
+ ],
+ "unverified": [
+  "2027/28 employer NI secondary threshold as an annual figure (only weekly £96 published; 2026/27 annual was £5,000 at the same weekly figure)",
+  "2027/28 apprenticeship levy rate/allowance/threshold not restated for 2027/28"
+ ]
+}
