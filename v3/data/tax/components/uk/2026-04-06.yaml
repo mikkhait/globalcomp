@@ -1,0 +1,21 @@
+component: uk
+kind: uk
+effectiveFrom: "2026-04-06"
+expectedNextFrom: "2027-04-06"
+source:
+  name: "HMRC rates and thresholds for employers 2026 to 2027; GOV.UK income tax rates"
+  url: "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"
+  asOf: "2026-12-06"
+  verified: true
+notes: >-
+  England/Wales/NI income tax (Scottish rates not modelled): PA 12,570 tapered over 100,000; 20% to 37,700 taxable, 40% to 125,140, 45% above - https://www.gov.uk/income-tax-rates. Employer NI 15% over ST 5,000/yr. Apprenticeship Levy 0.5% of pay bill with a 15,000 company allowance (applies when pay bill > 3M; established = per-employee 0.5%). Auto-enrolment 2026/27: trigger 10,000, qualifying earnings 6,240-50,270 (DWP review, gov.uk), employer minimum 3%. Employment Allowance 10,500 is company-level - notModelled.
+params:
+  personalAllowance: { amount: 12570, taperStart: 100000, taperEnd: 125140 }
+  brackets:
+    - { upTo: 37700, rate: 0.2 }
+    - { upTo: 125140, rate: 0.4 }
+    - { upTo: null, rate: 0.45 }
+  employeeNi: { primaryThreshold: 12570, upperEarningsLimit: 50270, mainRate: 0.08, upperRate: 0.02 }
+  employerNi: { secondaryThreshold: 5000, rate: 0.15 }
+  pension: { employerRate: 0.03, trigger: 10000, lower: 6240, upper: 50270 }
+  apprenticeshipLevy: { established: 0.005, small: 0 }
