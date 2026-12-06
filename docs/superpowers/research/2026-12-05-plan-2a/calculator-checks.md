@@ -31,10 +31,13 @@ Every v3 parameter (brackets, BPA, CEA, CPP base share, EI, BC brackets, BC BPA,
 1. **Federal at $200k (−34.58 / −49.26):** PDOC uses the TD1 claim as entered (default 16,879 / 16,452) and does not
    apply the high-income BPA reduction; annual liability does. Expected gap = 14% × BPA reduction
    (2027: 0.14 × 250.18 = 35.03; 2026: 0.14 × 349.6 = 48.94) — matches to < $0.45. v3 (annual liability) stands.
-2. **BC, July 2026 payroll (+175 to +180):** inferred mid-year catch-up — the July 2026 tables withhold the lowest BC
-   rate/credit at ≈ 6.14% (= 2 × 5.60% − 5.06%) so the full-year 5.60% is collected over the remaining months.
-   Recomputing at 6.14% gives 2,747.60 vs PDOC 2,747.28 at $60k. The 2026 annual rate is 5.60% (gov.bc.ca, T4127-JAN 2027
-   Table 8.22). **Inference, not confirmed from a T4127-JUL 2026 table.** The January 2027 runs have no catch-up and match.
+2. **BC, July 2026 payroll (+175 to +180):** mid-year catch-up, **confirmed** by CRA T4127-JUL 2026 (123rd ed.)
+   <https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul/t4127-jul-payroll-deductions-formulas.html>:
+   "For 2026 and subsequent years, the lowest personal tax rate is increased from 5.06% to 5.60% … a prorated lowest
+   personal income tax rate of 6.14% will apply for the remaining six months commencing with the first payroll in July",
+   and the BC tax reduction "$575 effective January 1, 2026 … a prorated basic reduction amount of $805 will apply for the
+   remaining six months" (i.e. $690 for the year — confirms the $690 ruling). Recomputing at 6.14% gives 2,747.60 vs
+   PDOC 2,747.28 at $60k. v3's annual 5.60% / $690 is the correct annual liability.
 3. **CPP2 / enhanced-CPP timing (> YMPE):** PDOC annualises one month's contributions, so it deducts no CPP2 in a single
    period and annualises the first-additional CPP uncapped. v3 computes the full-year amounts (capped), so v3's annual
    taxable is lower at $100k/$200k — that is the annual-liability figure and is correct.
