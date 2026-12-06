@@ -1,0 +1,21 @@
+component: uk
+kind: uk
+effectiveFrom: "2027-04-06"
+expectedNextFrom: "2028-04-06"
+source:
+  name: "Budget 2026 OOTLAR Annex A - rates and allowances 2027 to 2028"
+  url: "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/annex-a-rates-and-allowances"
+  asOf: "2026-12-06"
+  verified: false
+notes: >-
+  Income tax and employee NI thresholds frozen (Annex A, verified). Employer ST: Annex A publishes only the weekly 96 (same as 2026/27); the annual 5,000 is carried from 2026/27 - unverified. Auto-enrolment 2027/28 band not yet reviewed by DWP - 2026/27 band carried, unverified. Apprenticeship levy 2027/28 not confirmed - carried.
+params:
+  personalAllowance: { amount: 12570, taperStart: 100000, taperEnd: 125140 }
+  brackets:
+    - { upTo: 37700, rate: 0.2 }
+    - { upTo: 125140, rate: 0.4 }
+    - { upTo: null, rate: 0.45 }
+  employeeNi: { primaryThreshold: 12570, upperEarningsLimit: 50270, mainRate: 0.08, upperRate: 0.02 }
+  employerNi: { secondaryThreshold: 5000, rate: 0.15 }
+  pension: { employerRate: 0.03, trigger: 10000, lower: 6240, upper: 50270 }
+  apprenticeshipLevy: { established: 0.005, small: 0 }

@@ -20,10 +20,12 @@ const V2_KEY: Record<LocationId, string> = {
 };
 const POINTS: BandPoint[] = ["p25", "p50", "p75"];
 
+const LEGACY_LOCATIONS = LOCATION_IDS.filter((id) => !ds.locations.get(id)!.taxComponents);
+
 describe("v2.11.0 parity (legacy-flat)", () => {
-  it("matches v2 net pay, employer contributions and overhead in all 900 cases", () => {
+  it("matches v2 net pay, employer contributions and overhead for every location still on legacy rules", () => {
     let cases = 0;
-    for (const location of LOCATION_IDS) {
+    for (const location of LEGACY_LOCATIONS) {
       const key = V2_KEY[location];
       const empRates = v2.costOfLiving[key].taxRates;
       const erRates = v2.companyOverhead.countrySpecific[key];
@@ -57,6 +59,7 @@ describe("v2.11.0 parity (legacy-flat)", () => {
         }
       }
     }
-    expect(cases).toBe(900);
+    expect(LEGACY_LOCATIONS).toEqual(["de", "es", "pl", "lt", "sk", "ua"]);
+    expect(cases).toBe(450);
   });
 });

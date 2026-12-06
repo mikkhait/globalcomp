@@ -22,3 +22,5 @@ overhead:
     asOf: 2026-12-01
     verified: false
 notes: UK ranges validated for Wales; London typically 15–25% higher. Fast refresh (~3%) and GBP/USD as of August 2026.
+taxComponents:
+  - uk

@@ -37,6 +37,19 @@ const LOCATIONS: Record<LocationId, LocationMeta> = {
   ua: { v2: "ukraine", name: "Ukraine", country: "UA", currency: "UAH" },
 };
 
+/**
+ * Locations that run real tax components (Plan 2a). They get `taxComponents` and no legacy rule set.
+ * Component rule sets live in data/tax/components/ — hand-written and sourced, never generated here.
+ */
+const TAX_COMPONENTS: Partial<Record<LocationId, string[]>> = {
+  "us-ca": ["us-federal", "us-ca"],
+  "us-ny": ["us-federal", "us-ny"],
+  "us-tx": ["us-federal", "us-tx"],
+  "us-wa": ["us-federal", "us-wa"],
+  "ca-bc": ["ca-federal", "ca-bc"],
+  uk: ["uk"],
+};
+
 const usdPerUnit: Record<string, number> = Object.fromEntries(
   Object.entries(v2.exchangeRates as Record<string, number>).filter(([c]) => c !== "USD"),
 );
@@ -55,7 +68,9 @@ function colAmount(amount: number, fromCurrency: string, toCurrency: string): nu
   return Math.round((amount * from) / to);
 }
 
-rmSync(OUT, { recursive: true, force: true });
+// Remove only what this script generates; data/tax/components/ is hand-maintained.
+for (const sub of ["locations", "bands", "fx", "content"]) rmSync(join(OUT, sub), { recursive: true, force: true });
+for (const id of Object.keys(LOCATIONS)) rmSync(join(OUT, "tax", id), { recursive: true, force: true });
 
 for (const [id, meta] of Object.entries(LOCATIONS) as [LocationId, LocationMeta][]) {
   const country = v2.countries[meta.v2];
@@ -80,9 +95,10 @@ for (const [id, meta] of Object.entries(LOCATIONS) as [LocationId, LocationMeta]
     },
     overhead: { monthly: v2.companyOverhead.fixedCosts.baseAmount, currency: "USD", source: LEGACY },
     ...(country.notes ? { notes: country.notes } : {}),
+    ...(TAX_COMPONENTS[id] ? { taxComponents: TAX_COMPONENTS[id] } : {}),
   });
 
-  write(`tax/${id}/legacy.yaml`, {
+  if (!TAX_COMPONENTS[id]) write(`tax/${id}/legacy.yaml`, {
     kind: "legacy-flat",
     location: id,
     effectiveFrom: "2000-01-01",

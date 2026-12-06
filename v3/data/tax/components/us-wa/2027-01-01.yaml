@@ -1,0 +1,19 @@
+component: us-wa
+kind: us-wa
+effectiveFrom: "2027-01-01"
+expectedNextFrom: "2028-01-01"
+source:
+  name: "WA Paid Leave, WA Cares, L&I class 4904 rates"
+  url: "https://paidleave.wa.gov/estimate-your-paid-leave-payments/"
+  asOf: "2026-12-06"
+  verified: false
+notes: >-
+  No WA wage income tax (the 9.9% tax on income over $1M starts 2028 — out of scope).
+  PFML 1.13% of wages to the 2026 Social Security cap $184,500; employee 71.43%, employer 28.57% (50+ employees only)
+  — paidleave.wa.gov, verified 2026-12-06. WA Cares 0.58% no cap — https://wacaresfund.wa.gov/employers, verified.
+  L&I class 4904 2027 total $0.2309/h, employee $0.10425/h — verified from https://www.lni.wa.gov/insurance/_docs/2027RatesByClassCodeFund.xlsx. Annualised at 2,080 hours.
+  PFML rate/cap and WA Cares carried from 2026: 2027 PFML rate and the 2027 SS cap ($192,300) applicability not confirmed on paidleave.wa.gov — hence verified: false.
+params:
+  pfml: { rate: 0.0113, wageBase: 184500, employeeShare: 0.7143, employerShare: 0.2857 }
+  waCares: { rate: 0.0058, wageBase: null }
+  lni: { classCode: "4904", hourlyTotal: 0.2309, hourlyEmployee: 0.10425, annualHours: 2080 }

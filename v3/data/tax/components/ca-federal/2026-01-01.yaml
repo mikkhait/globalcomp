@@ -1,0 +1,24 @@
+component: ca-federal
+kind: ca-federal
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "CRA — 2026 federal tax rates; BPA/CEA indexed amounts; CPP/CPP2/EI 2026 rate tables"
+  url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html"
+  asOf: "2026-12-06"
+  verified: true
+notes: >-
+  BPA 16,452 to 14,829 over 181,440-258,482 and CEA 1,501: canada.ca adjustment-personal-income-tax-benefit-amounts. CPP 5.95% (base 4.95% + first additional 1%), YMPE 74,600, exemption 3,500; CPP2 4% to YAMPE 85,000; EI 1.63% to MIE 68,900, employer 1.4x: canada.ca CPP/EI rate tables and T4127 Tables 8.25-8.28.
+params:
+  brackets:
+    - { upTo: 58523, rate: 0.14 }
+    - { upTo: 117045, rate: 0.205 }
+    - { upTo: 181440, rate: 0.26 }
+    - { upTo: 258482, rate: 0.29 }
+    - { upTo: null, rate: 0.33 }
+  creditRate: 0.14
+  bpa: { max: 16452, min: 14829, taperStart: 181440, taperEnd: 258482 }
+  canadaEmploymentAmount: 1501
+  cpp: { baseRate: 0.0495, firstAdditionalRate: 0.01, ympe: 74600, basicExemption: 3500 }
+  cpp2: { rate: 0.04, yampe: 85000 }
+  ei: { rate: 0.0163, maxInsurable: 68900, employerMultiplier: 1.4 }

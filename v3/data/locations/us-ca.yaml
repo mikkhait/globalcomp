@@ -23,3 +23,6 @@ overhead:
     asOf: 2026-12-01
     verified: false
 notes: Salaries reflect 2025–2025H2 US market, uplifted ~3% in fast refresh. Major hubs (SF, NYC, Seattle) trend materially higher. Exchange rates updated November 2025.
+taxComponents:
+  - us-federal
+  - us-ca
