@@ -1,0 +1,29 @@
+component: ca-bc
+kind: ca-bc
+effectiveFrom: "2027-01-01"
+expectedNextFrom: "2028-01-01"
+source:
+  name: "CRA T4127-JAN 2027 Tables 8.1/8.22 (BC rows); gov.bc.ca tax rates, credits, EHT"
+  url: "https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/tax-rates"
+  asOf: "2026-12-06"
+  verified: true
+notes: >-
+  See docs/superpowers/research/2026-12-05-plan-2a/bc.md. Brackets and BPA 13,216 identical in 2026 and 2027
+  (BC paused indexation for 2027-2030, announced 2026-02-17). BC tax reduction $690 less 3.56% of net income over
+  $25,570 (Budget 2026; T4127 Table 8.23 still shows the pre-Budget 575 for 2026 payroll - annual liability uses 690).
+  EHT 1.95% of total BC remuneration when payroll > $1.5M; the $1M-$1.5M notch is not per-employee and not modelled.
+  WorkSafeBC 2027 Classification and Rate List: CU 763007 Computer Software 0.15%, max assessable payroll $130,800 - https://www.worksafebc.com/resources/law-policy/classification-and-rate-lists/2027-classification-and-rate-list
+params:
+  brackets:
+    - { upTo: 50363, rate: 0.056 }
+    - { upTo: 100728, rate: 0.077 }
+    - { upTo: 115648, rate: 0.105 }
+    - { upTo: 140430, rate: 0.1229 }
+    - { upTo: 190405, rate: 0.147 }
+    - { upTo: 265545, rate: 0.168 }
+    - { upTo: null, rate: 0.205 }
+  creditRate: 0.056
+  basicPersonalAmount: 13216
+  taxReduction: { amount: 690, rate: 0.0356, threshold: 25570 }
+  eht: { established: 0.0195, small: 0 }
+  workSafeBc: { classificationUnit: "763007", rate: 0.0015, maxAssessable: 130800 }

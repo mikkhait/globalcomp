@@ -1,3 +1,4 @@
+import { caBc } from "./jurisdictions/caBc";
 import { caFederal } from "./jurisdictions/caFederal";
 import { legacyFlat } from "./jurisdictions/legacyFlat";
 import { usCa } from "./jurisdictions/usCa";
@@ -14,6 +15,7 @@ registerJurisdiction(usNy);
 registerJurisdiction(usTx);
 registerJurisdiction(usWa);
 registerJurisdiction(caFederal);
+registerJurisdiction(caBc);
 
 export { compute } from "./compute";
 export { loadDataset, DataError, type Dataset } from "../data/load";
