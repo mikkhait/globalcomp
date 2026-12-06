@@ -1,0 +1,29 @@
+role: devOpsEngineer
+location: de
+currency: EUR
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 61800
+    p50: 72100
+    p75: 82400
+  L3:
+    p25: 82400
+    p50: 92700
+    p75: 103000
+  L4:
+    p25: 103000
+    p50: 115875
+    p75: 128750
+  L5:
+    p25: 128750
+    p50: 144200
+    p75: 159650
+  L6:
+    p25: 159650
+    p50: 182825
+    p75: 206000

@@ -1,0 +1,29 @@
+role: designer
+location: pl
+currency: PLN
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 82400
+    p50: 97850
+    p75: 113300
+  L3:
+    p25: 113300
+    p50: 133900
+    p75: 154500
+  L4:
+    p25: 154500
+    p50: 180250
+    p75: 206000
+  L5:
+    p25: 206000
+    p50: 236900
+    p75: 267800
+  L6:
+    p25: 267800
+    p50: 298700
+    p75: 329600

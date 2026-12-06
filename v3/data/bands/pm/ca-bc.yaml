@@ -1,0 +1,29 @@
+role: pm
+location: ca-bc
+currency: CAD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 77250
+    p50: 90125
+    p75: 103000
+  L3:
+    p25: 103000
+    p50: 118450
+    p75: 133900
+  L4:
+    p25: 133900
+    p50: 151925
+    p75: 169950
+  L5:
+    p25: 169950
+    p50: 193125
+    p75: 216300
+  L6:
+    p25: 216300
+    p50: 242050
+    p75: 267800

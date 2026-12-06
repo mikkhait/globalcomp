@@ -1,0 +1,12 @@
+role: engineer
+location: pl
+currency: USD
+confidence: medium
+sources:
+  - { name: "fixture", asOf: "2026-12-01", verified: true }
+levels:
+  L2: { p25: 20000, p50: 25000, p75: 30000 }
+  L3: { p25: 30000, p50: 35000, p75: 40000 }
+  L4: { p25: 40000, p50: 45000, p75: 50000 }
+  L5: { p25: 50000, p50: 55000, p75: 60000 }
+  L6: { p25: 60000, p50: 65000, p75: 70000 }

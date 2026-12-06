@@ -1,4 +1,6 @@
 .git
 .gitignore
 .gcloudignore
-README.md 
+README.md
+v3/
+docs/

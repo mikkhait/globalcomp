@@ -1,0 +1,29 @@
+role: designer
+location: us-ca
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 82400
+    p50: 97850
+    p75: 113300
+  L3:
+    p25: 113300
+    p50: 133900
+    p75: 154500
+  L4:
+    p25: 144200
+    p50: 164800
+    p75: 185400
+  L5:
+    p25: 164800
+    p50: 190550
+    p75: 216300
+  L6:
+    p25: 195700
+    p50: 226600
+    p75: 257500

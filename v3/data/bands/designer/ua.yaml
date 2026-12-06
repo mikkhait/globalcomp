@@ -1,0 +1,34 @@
+role: designer
+location: ua
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+  - name: Djinni salaries (v2 reference)
+    url: https://djinni.co/salaries/
+    asOf: 2025-11-01
+    verified: false
+    sample: last 30 days
+levels:
+  L2:
+    p25: 10400
+    p50: 12650
+    p75: 14900
+  L3:
+    p25: 14900
+    p50: 18600
+    p75: 22300
+  L4:
+    p25: 22300
+    p50: 27300
+    p75: 32300
+  L5:
+    p25: 32300
+    p50: 38500
+    p75: 44700
+  L6:
+    p25: 44700
+    p50: 52150
+    p75: 59600

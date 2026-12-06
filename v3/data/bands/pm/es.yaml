@@ -1,0 +1,29 @@
+role: pm
+location: es
+currency: EUR
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 23690
+    p50: 28325
+    p75: 32960
+  L3:
+    p25: 32960
+    p50: 39655
+    p75: 46350
+  L4:
+    p25: 46350
+    p50: 54075
+    p75: 61800
+  L5:
+    p25: 61800
+    p50: 69525
+    p75: 77250
+  L6:
+    p25: 77250
+    p50: 84975
+    p75: 92700

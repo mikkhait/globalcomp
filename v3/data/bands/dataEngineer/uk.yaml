@@ -1,0 +1,29 @@
+role: dataEngineer
+location: uk
+currency: GBP
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 55620
+    p50: 58710
+    p75: 61800
+  L3:
+    p25: 61800
+    p50: 68495
+    p75: 75190
+  L4:
+    p25: 75190
+    p50: 86520
+    p75: 97850
+  L5:
+    p25: 73500
+    p50: 84000
+    p75: 94500
+  L6:
+    p25: 94500
+    p50: 110250
+    p75: 126000

@@ -1,0 +1,29 @@
+role: dataEngineer
+location: es
+currency: EUR
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 27810
+    p50: 32960
+    p75: 38110
+  L3:
+    p25: 38110
+    p50: 45835
+    p75: 53560
+  L4:
+    p25: 53560
+    p50: 61285
+    p75: 69010
+  L5:
+    p25: 69010
+    p50: 76735
+    p75: 84460
+  L6:
+    p25: 84460
+    p50: 92700
+    p75: 100940

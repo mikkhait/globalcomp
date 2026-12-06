@@ -1,0 +1,70 @@
+L2:
+  title: Junior Engineer
+  experience: 0-2 years
+  responsibilities:
+    - Write maintainable and well-tested code
+    - Debug and fix bugs
+    - Participate in code reviews
+    - Write unit tests
+    - Document code and processes
+  impact:
+    - Delivers assigned tasks on schedule
+    - Contributes to team discussions
+    - Learns and applies team practices
+    - Grows technical skills consistently
+L3:
+  title: Mid-Level Engineer
+  experience: 2-5 years
+  responsibilities:
+    - Design and implement features independently
+    - Review code from junior engineers
+    - Contribute to technical design discussions
+    - Improve development processes
+    - Write technical documentation
+  impact:
+    - Owns small to medium features end-to-end
+    - Mentors junior engineers
+    - Contributes to team planning
+    - Identifies and resolves technical debt
+L4:
+  title: Senior Engineer
+  experience: 5-8 years
+  responsibilities:
+    - Design and implement complex systems
+    - Lead technical design discussions
+    - Drive best practices adoption
+    - Mentor other engineers
+    - Contribute to technical strategy
+  impact:
+    - Owns large features and projects
+    - Influences team technical decisions
+    - Drives engineering excellence
+    - Resolves complex technical challenges
+L5:
+  title: Staff Engineer
+  experience: 8-12 years
+  responsibilities:
+    - Architect system-wide solutions
+    - Drive technical strategy
+    - Lead multiple projects simultaneously
+    - Establish engineering standards
+    - Guide technical decision-making
+  impact:
+    - Influences organization-wide decisions
+    - Drives innovation and best practices
+    - Mentors senior engineers
+    - Resolves critical technical challenges
+L6:
+  title: Principal Engineer
+  experience: 12+ years
+  responsibilities:
+    - Define technical vision
+    - Lead organization-wide initiatives
+    - Drive architectural decisions
+    - Establish technical governance
+    - Guide long-term technical strategy
+  impact:
+    - Shapes company technical direction
+    - Influences product strategy
+    - Drives engineering culture
+    - Resolves strategic technical challenges

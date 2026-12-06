@@ -1,0 +1,29 @@
+role: engineer
+location: uk
+currency: GBP
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 42230
+    p50: 46350
+    p75: 50470
+  L3:
+    p25: 50470
+    p50: 55105
+    p75: 59740
+  L4:
+    p25: 59740
+    p50: 63860
+    p75: 67980
+  L5:
+    p25: 70000
+    p50: 80000
+    p75: 90000
+  L6:
+    p25: 90000
+    p50: 105000
+    p75: 120000

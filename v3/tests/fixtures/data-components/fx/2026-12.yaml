@@ -1,0 +1,5 @@
+month: "2026-12"
+usdPerUnit:
+  PLN: 0.2455
+sources:
+  - { name: "fixture fx", asOf: "2026-12-01", verified: true }

@@ -1,0 +1,34 @@
+role: pm
+location: ua
+currency: USD
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+  - name: Djinni salaries (v2 reference)
+    url: https://djinni.co/salaries/
+    asOf: 2025-11-01
+    verified: false
+    sample: last 30 days
+levels:
+  L2:
+    p25: 11900
+    p50: 14650
+    p75: 17400
+  L3:
+    p25: 17400
+    p50: 21100
+    p75: 24800
+  L4:
+    p25: 24800
+    p50: 29800
+    p75: 34800
+  L5:
+    p25: 34800
+    p50: 41000
+    p75: 47200
+  L6:
+    p25: 47200
+    p50: 54650
+    p75: 62100

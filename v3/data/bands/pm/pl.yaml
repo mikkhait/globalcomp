@@ -1,0 +1,29 @@
+role: pm
+location: pl
+currency: PLN
+confidence: unverified
+sources:
+  - name: legacy v2.11.0 — unverified
+    asOf: 2026-12-01
+    verified: false
+levels:
+  L2:
+    p25: 92700
+    p50: 108150
+    p75: 123600
+  L3:
+    p25: 123600
+    p50: 144200
+    p75: 164800
+  L4:
+    p25: 164800
+    p50: 190550
+    p75: 216300
+  L5:
+    p25: 216300
+    p50: 247200
+    p75: 278100
+  L6:
+    p25: 278100
+    p50: 314150
+    p75: 350200

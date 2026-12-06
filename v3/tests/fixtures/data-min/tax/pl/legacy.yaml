@@ -1,0 +1,6 @@
+kind: legacy-flat
+location: pl
+effectiveFrom: "2000-01-01"
+employee: { incomeTax: 0.32, socialSecurity: 0.1371, other: 0.09 }
+employer: { employerTax: 0.197, workersComp: 0.0167, otherFees: 0.028 }
+source: { name: "fixture", asOf: "2026-12-01", verified: true }
