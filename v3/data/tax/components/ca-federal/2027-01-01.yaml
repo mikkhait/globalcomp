@@ -1,0 +1,24 @@
+component: ca-federal
+kind: ca-federal
+effectiveFrom: "2027-01-01"
+expectedNextFrom: "2028-01-01"
+source:
+  name: "CRA T4127-JAN 2027 (124th ed.) Tables 8.1-8.7"
+  url: "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html"
+  asOf: "2026-12-06"
+  verified: true
+notes: >-
+  T4127-JAN 2027 notes some 2027 changes apply if enacted as proposed (incl. the CPP base-rate cut 4.95% to 4.75%). BPA 16,879 to 15,214 over 186,157-265,203; CEA 1,540. CPP 5.75%, YMPE 76,700; CPP2 4% to YAMPE 87,400; EI 1.64% to MIE 70,800 (employer 2.296%) - canada.ca CPP/EI 2027 rate tables.
+params:
+  brackets:
+    - { upTo: 60044, rate: 0.14 }
+    - { upTo: 120088, rate: 0.205 }
+    - { upTo: 186157, rate: 0.26 }
+    - { upTo: 265203, rate: 0.29 }
+    - { upTo: null, rate: 0.33 }
+  creditRate: 0.14
+  bpa: { max: 16879, min: 15214, taperStart: 186157, taperEnd: 265203 }
+  canadaEmploymentAmount: 1540
+  cpp: { baseRate: 0.0475, firstAdditionalRate: 0.01, ympe: 76700, basicExemption: 3500 }
+  cpp2: { rate: 0.04, yampe: 87400 }
+  ei: { rate: 0.0164, maxInsurable: 70800, employerMultiplier: 1.4 }
