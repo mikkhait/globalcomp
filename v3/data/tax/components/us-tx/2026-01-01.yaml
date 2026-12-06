@@ -1,0 +1,14 @@
+component: us-tx
+kind: us-tx
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "Texas Workforce Commission — tax rates (2026 entry-level rate 2.70%, wage base $9,000)"
+  url: "https://www.twc.texas.gov/programs/unemployment-tax/tax-rates"
+  asOf: "2026-12-06"
+  verified: true
+notes: >-
+  Texas has no personal income tax. New employers pay the entry-level UI rate (2.70% for all groups in 2026)
+  on the first $9,000 of wages per employee.
+params:
+  ui: { rate: 0.027, wageBase: 9000 }
