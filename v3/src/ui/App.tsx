@@ -148,30 +148,22 @@ function RoleCost(props: {
   setSize: (s: "small" | "established") => void;
 }) {
   const { state, set, result } = props;
-  return (
-    <main class="role-cost">
-      <Chips
-        label="Role"
-        kind="chip"
-        value={state.role}
-        onChange={(role: RoleId) => set({ role })}
-        options={ROLE_IDS.map((id) => ({ id, label: ROLE_LABEL[id] }))}
-      />
-      <Chips
-        label="Level"
-        kind="seg"
-        value={state.level}
-        onChange={(level: LevelId) => set({ level })}
-        options={LEVEL_IDS.map((id) => ({ id, label: id }))}
-      />
+  const locOrder = ["us-ca", "us-ny", "us-tx", "us-wa", "ca-bc", "uk", "de", "es", "pl", "lt", "sk", "ua"] as LocationId[];
+  const picker = (
+    <>
+      <Chips label="Role" kind="chip" value={state.role} onChange={(role: RoleId) => set({ role })} options={ROLE_IDS.map((id) => ({ id, label: ROLE_LABEL[id] }))} />
+      <Chips label="Level" kind="seg" value={state.level} onChange={(level: LevelId) => set({ level })} options={LEVEL_IDS.map((id) => ({ id, label: id }))} />
       <Chips
         label="Location"
         kind="chip"
         value={state.location}
         onChange={(location: LocationId) => set({ location })}
-        options={LOCATION_IDS.map((id) => ({ id, label: LOC_META[id].label, extra: LOC_META[id].flag }))}
+        options={locOrder.map((id) => ({ id, label: LOC_META[id].label, extra: LOC_META[id].flag }))}
       />
-
+    </>
+  );
+  return (
+    <main class="role-cost">
       {result.ok && (
         <section class="hero-card" aria-live="polite">
           <div class="hero-label">Annual cost to the company</div>
@@ -185,6 +177,16 @@ function RoleCost(props: {
       )}
       {!result.ok && result.error && <p class="error" role="alert">{result.error}</p>}
       {!result.ok && !result.error && <p class="hint">Pick role, level, and location.</p>}
+      {result.ok && state.role && state.level && state.location ? (
+        <details class="picker">
+          <summary>
+            {ROLE_LABEL[state.role]} · {state.level} · {LOC_META[state.location].flag} {LOC_META[state.location].label}
+          </summary>
+          {picker}
+        </details>
+      ) : (
+        picker
+      )}
 
       {result.ok && (
         <>
@@ -255,16 +257,17 @@ function Lines(props: { title: string; result: Result; employer?: boolean }) {
               <td>{l.label}</td>
               <td>{money(toMajor(l.amount), result.currency)}</td>
               <td>
-                {l.source.name}
+                <time>{l.source.asOf}</time>
                 {l.source.url ? (
                   <>
                     {" "}
                     <a href={l.source.url} target="_blank" rel="noreferrer">
-                      link
+                      source
                     </a>
                   </>
-                ) : null}{" "}
-                <time>{l.source.asOf}</time>
+                ) : (
+                  <span class="muted"> {l.source.name}</span>
+                )}
               </td>
             </tr>
           ))}
