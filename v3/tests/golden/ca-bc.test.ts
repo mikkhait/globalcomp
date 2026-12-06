@@ -59,3 +59,20 @@ describe("ca-bc 2027", () => {
     expect(r.stale).toEqual([]);
   });
 });
+
+/**
+ * CRA PDOC cross-check (research/…/calculator-checks.md). At $60,000 no CPP2 applies and every CPP/EI
+ * amount is under its cap, so PDOC's monthly withholding × 12 equals annual liability.
+ */
+describe("PDOC cross-check, BC, $60,000", () => {
+  it("2027 (Jan 2027 PDOC): federal 435.73/mo, BC 214.42/mo", () => {
+    const r = run(BC, 60000, "2027-01-01");
+    expect(Math.abs(r.amt("ca-federal-tax") - 435.73 * 12)).toBeLessThanOrEqual(1); // 5,228.76
+    expect(Math.abs(r.amt("bc-income-tax") - 214.42 * 12)).toBeLessThanOrEqual(1); // 2,573.04
+    expect(r.amt("cpp-base") + r.amt("cpp-first-additional")).toBeCloseTo(270.73 * 12, 1);
+    expect(r.amt("ei")).toBeCloseTo(82 * 12, 2);
+  });
+  it("2026 (Jul 2026 PDOC): federal 444.86/mo", () => {
+    expect(Math.abs(run(BC, 60000, "2026-06-01").amt("ca-federal-tax") - 444.86 * 12)).toBeLessThanOrEqual(1); // 5,338.32
+  });
+});

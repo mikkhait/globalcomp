@@ -59,3 +59,26 @@ describe("uk 2027/28", () => {
     expect(r.amt("uk-ni-employer")).toBe(11250);
   });
 });
+
+/**
+ * HMRC "Estimate your take-home pay" 2026/27 (research/…/calculator-checks.md). HMRC uses tax code 1257L
+ * (allowance £12,579), so its income tax is £3.60 lower wherever the 40% band applies with an allowance;
+ * v3 uses the statutory £12,570. National Insurance must match exactly.
+ */
+describe("HMRC estimator cross-check 2026/27", () => {
+  it("£80,000: tax 7,540 + 11,888.40 (1257L), NI 3,610.60", () => {
+    const r = run(UK, 80000, "2026-06-01");
+    expect(r.amt("uk-income-tax") - (7540 + 11888.4)).toBeCloseTo(3.6, 2);
+    expect(r.amt("uk-ni")).toBe(3610.6);
+  });
+  it("£110,000: allowance 7,570; NI 4,210.60", () => {
+    const r = run(UK, 110000, "2026-06-01");
+    expect(r.amt("uk-income-tax") - (7540 + 25888.4)).toBeCloseTo(3.6, 2);
+    expect(r.amt("uk-ni")).toBe(4210.6);
+  });
+  it("£150,000: exact — tax 53,703, NI 5,010.60", () => {
+    const r = run(UK, 150000, "2026-06-01");
+    expect(r.amt("uk-income-tax")).toBe(7540 + 34976 + 11187);
+    expect(r.amt("uk-ni")).toBe(5010.6);
+  });
+});
