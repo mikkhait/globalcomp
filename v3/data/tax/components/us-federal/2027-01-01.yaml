@@ -1,0 +1,27 @@
+component: us-federal
+kind: us-federal
+effectiveFrom: "2027-01-01"
+expectedNextFrom: "2028-01-01"
+source:
+  name: "IRS Rev. Proc. 2026-35 (Table 3, single; standard deduction)"
+  url: "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf"
+  asOf: "2026-12-05"
+  verified: true
+notes: >-
+  Social Security wage base: SSA https://www.ssa.gov/oact/cola/cbb.html (192300).
+  Medicare 1.45% / Additional Medicare 0.9% over $200,000 single (employee only): IRS Pub 15, Topic 560.
+  FUTA 6.0% less 5.4% credit on first $7,000: https://www.irs.gov/businesses/small-businesses-self-employed/futa-credit-reduction
+params:
+  standardDeduction: 16600
+  brackets:
+    - { upTo: 12800, rate: 0.1 }
+    - { upTo: 52025, rate: 0.12 }
+    - { upTo: 109125, rate: 0.22 }
+    - { upTo: 208325, rate: 0.24 }
+    - { upTo: 264550, rate: 0.32 }
+    - { upTo: 661375, rate: 0.35 }
+    - { upTo: null, rate: 0.37 }
+  socialSecurity: { rate: 0.062, wageBase: 192300 }
+  medicare: { rate: 0.0145 }
+  additionalMedicare: { rate: 0.009, threshold: 200000 }
+  futa: { grossRate: 0.06, normalCredit: 0.054, wageBase: 7000 }

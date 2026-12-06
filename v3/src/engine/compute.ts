@@ -6,14 +6,56 @@ import { addMinor, convert, mulRate, toMinor, type Minor } from "./money";
 import { getJurisdiction } from "./registry";
 import {
   ScenarioError,
+  type EmployerSize,
   type JurisdictionContext,
   type JurisdictionLines,
+  type NotModelled,
   type Line,
   type Result,
   type Scenario,
 } from "./types";
 
 const sum = (lines: Line[]): Minor => addMinor(...lines.map((l) => l.amount));
+
+function inForceOrThrow<T extends { effectiveFrom: string; effectiveTo?: string }>(list: T[], date: string, what: string): T {
+  try {
+    return selectInForce(list, date);
+  } catch (e) {
+    if (e instanceof NoRulesInForceError) throw new ScenarioError("NO_RULES", `no ${what} rules on ${date}`);
+    throw e;
+  }
+}
+
+/** Run a chain of tax components on `gross` (location currency). Exported for golden tests. */
+export function runComponents(
+  ds: Dataset,
+  components: string[],
+  gross: Minor,
+  date: string,
+  employerSize: EmployerSize = "established",
+): { lines: JurisdictionLines & { notModelled: NotModelled[] }; rulesUsed: Omit<Result["rulesUsed"][number], "location">[]; stale: Result["stale"] } {
+  const lines: JurisdictionLines & { notModelled: NotModelled[] } = { incomeTax: [], social: [], employer: [], notModelled: [] };
+  const rulesUsed: Omit<Result["rulesUsed"][number], "location">[] = [];
+  const stale: Result["stale"] = [];
+  for (const component of components) {
+    const rs = inForceOrThrow(ds.componentRules.get(component) ?? [], date, `${component} tax`);
+    const j = getJurisdiction(rs.kind);
+    const parsed = j.params ? j.params.safeParse(rs.params) : { success: true as const, data: rs.params };
+    if (!parsed.success) {
+      throw new ScenarioError("BAD_RULES", `${component} ${rs.effectiveFrom}: ${parsed.error.issues.map((i) => i.path.join(".") + " " + i.message).join("; ")}`);
+    }
+    const ctx: JurisdictionContext = { date, employerSize, prior: lines };
+    const out = j.employee(gross, { kind: rs.kind, effectiveFrom: rs.effectiveFrom, source: rs.source, params: parsed.data }, ctx);
+    lines.incomeTax.push(...out.incomeTax);
+    lines.social.push(...out.social);
+    lines.employer.push(...out.employer);
+    lines.notModelled.push(...(out.notModelled ?? []));
+    if (out.taxable !== undefined) lines.taxable = out.taxable;
+    rulesUsed.push({ component, kind: rs.kind, effectiveFrom: rs.effectiveFrom, source: rs.source });
+    if (rs.expectedNextFrom && date >= rs.expectedNextFrom) stale.push({ component, effectiveFrom: rs.effectiveFrom, expectedNextFrom: rs.expectedNextFrom });
+  }
+  return { lines, rulesUsed, stale };
+}
 
 export function compute(s: Scenario, ds: Dataset): Result {
   // 1. Validate
@@ -60,39 +102,16 @@ export function compute(s: Scenario, ds: Dataset): Result {
   const gross = addMinor(base, mulRate(base, bonusPct / 100));
 
   // 5–6. Rules in force -> jurisdiction lines
-  const inForce = <T extends { effectiveFrom: string; effectiveTo?: string }>(list: T[], what: string): T => {
-    try {
-      return selectInForce(list, s.date);
-    } catch (e) {
-      if (e instanceof NoRulesInForceError) throw new ScenarioError("NO_RULES", `no ${what} rules on ${s.date}`);
-      throw e;
-    }
-  };
   const lines: JurisdictionLines = { incomeTax: [], social: [], employer: [], notModelled: [] };
   const rulesUsed: Result["rulesUsed"] = [];
   const stale: Result["stale"] = [];
   if (location.taxComponents) {
-    for (const component of location.taxComponents) {
-      const rs = inForce(ds.componentRules.get(component) ?? [], `${component} tax`);
-      const j = getJurisdiction(rs.kind);
-      const parsed = j.params ? j.params.safeParse(rs.params) : { success: true as const, data: rs.params };
-      if (!parsed.success) {
-        throw new ScenarioError("BAD_RULES", `${component} ${rs.effectiveFrom}: ${parsed.error.issues.map((i) => i.path.join(".") + " " + i.message).join("; ")}`);
-      }
-      const ctx: JurisdictionContext = { date: s.date, employerSize, prior: lines };
-      const out = j.employee(gross, { kind: rs.kind, effectiveFrom: rs.effectiveFrom, source: rs.source, params: parsed.data }, ctx);
-      lines.incomeTax.push(...out.incomeTax);
-      lines.social.push(...out.social);
-      lines.employer.push(...out.employer);
-      lines.notModelled!.push(...(out.notModelled ?? []));
-      if (out.taxable !== undefined) lines.taxable = out.taxable;
-      rulesUsed.push({ location: location.id, component, kind: rs.kind, effectiveFrom: rs.effectiveFrom, source: rs.source });
-      if (rs.expectedNextFrom && s.date >= rs.expectedNextFrom) {
-        stale.push({ component, effectiveFrom: rs.effectiveFrom, expectedNextFrom: rs.expectedNextFrom });
-      }
-    }
+    const run = runComponents(ds, location.taxComponents, gross, s.date, employerSize);
+    Object.assign(lines, run.lines);
+    stale.push(...run.stale);
+    rulesUsed.push(...run.rulesUsed.map((u) => ({ location: location.id, ...u })));
   } else {
-    const rules = inForce(ds.rules.get(location.id) ?? [], `${location.id} tax`);
+    const rules = inForceOrThrow(ds.rules.get(location.id) ?? [], s.date, `${location.id} tax`);
     const out = getJurisdiction(rules.kind).employee(gross, rules as any, { date: s.date, employerSize, prior: lines });
     lines.incomeTax.push(...out.incomeTax);
     lines.social.push(...out.social);
