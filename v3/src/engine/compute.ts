@@ -14,6 +14,10 @@ export function compute(s: Scenario, ds: Dataset): Result {
   if (!location) throw new ScenarioError("UNKNOWN_LOCATION", `"${s.location}" is not in the dataset`);
   if (!(ROLE_IDS as readonly string[]).includes(s.role)) throw new ScenarioError("UNKNOWN_ROLE", `"${s.role}"`);
   if (!(LEVEL_IDS as readonly string[]).includes(s.level)) throw new ScenarioError("UNKNOWN_LEVEL", `"${s.level}"`);
+  if (s.model !== "employee") throw new ScenarioError("UNSUPPORTED_MODEL", `employment model "${s.model}" is not modelled yet`);
+  if (s.bandPoint !== undefined && !(["p25", "p50", "p75"] as const).includes(s.bandPoint)) {
+    throw new ScenarioError("BAD_BAND_POINT", `bandPoint must be p25, p50 or p75, got "${s.bandPoint}"`);
+  }
   if (typeof s.date !== "string" || !isIsoDate(s.date)) throw new ScenarioError("BAD_DATE", `"${s.date}" is not YYYY-MM-DD`);
   if (s.gross !== undefined && !(Number.isFinite(s.gross) && s.gross > 0)) {
     throw new ScenarioError("BAD_GROSS", `gross must be a positive number, got ${s.gross}`);
@@ -41,6 +45,7 @@ export function compute(s: Scenario, ds: Dataset): Result {
   const point = s.gross === undefined ? (s.bandPoint ?? "p50") : "custom";
   const baseMajor = point === "custom" ? s.gross! : band.levels[s.level][point];
   const base = toLocal(toMinor(baseMajor), band.currency);
+  if (base <= 0) throw new ScenarioError("BAD_GROSS", `gross ${baseMajor} rounds to zero in ${location.currency}`);
   const gross = addMinor(base, mulRate(base, bonusPct / 100));
 
   // 5–6. Rules in force -> jurisdiction lines

@@ -46,6 +46,30 @@ describe("applyBrackets", () => {
   });
 });
 
+describe("applyBrackets guards", () => {
+  it("refuses to leave income above the last finite bracket untaxed", () => {
+    const capped: Bracket[] = [{ upTo: toMinor(50000), rate: 0.2 }];
+    expect(() => applyBrackets(toMinor(100000), capped)).toThrow(RangeError);
+  });
+
+  it("rejects brackets whose upper bounds do not increase", () => {
+    const unsorted: Bracket[] = [
+      { upTo: toMinor(50000), rate: 0.2 },
+      { upTo: toMinor(20000), rate: 0.3 },
+      { upTo: null, rate: 0.4 },
+    ];
+    expect(() => applyBrackets(toMinor(10000), unsorted)).toThrow(RangeError);
+  });
+
+  it("rejects an open-ended bracket that is not last", () => {
+    const misplaced: Bracket[] = [
+      { upTo: null, rate: 0.2 },
+      { upTo: toMinor(50000), rate: 0.3 },
+    ];
+    expect(() => applyBrackets(toMinor(10000), misplaced)).toThrow(RangeError);
+  });
+});
+
 describe("cappedContribution", () => {
   it("applies the rate only up to the ceiling", () => {
     expect(cappedContribution(toMinor(200000), 0.062, toMinor(176100))).toBe(toMinor(10918.2));

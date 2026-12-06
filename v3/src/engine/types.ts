@@ -59,6 +59,8 @@ export type ScenarioErrorCode =
   | "BAD_BONUS"
   | "BAD_DATE"
   | "BAD_OVERHEAD"
+  | "BAD_BAND_POINT"
+  | "UNSUPPORTED_MODEL"
   | "NO_RULES"
   | "NO_JURISDICTION";
 

@@ -8,6 +8,15 @@ export interface Bracket {
 
 /** Progressive tax: each slice of `base` is taxed at its bracket's rate, rounded once per slice. */
 export function applyBrackets(base: Minor, brackets: Bracket[]): Minor {
+  brackets.forEach(({ upTo }, i) => {
+    if (upTo === null && i !== brackets.length - 1) throw new RangeError("applyBrackets: only the last bracket may be open-ended");
+    const prev = brackets[i - 1]?.upTo;
+    if (upTo !== null && prev != null && upTo <= prev) throw new RangeError("applyBrackets: bracket bounds must increase");
+  });
+  const last = brackets.at(-1)?.upTo;
+  if (last != null && base > last) {
+    throw new RangeError(`applyBrackets: base ${base} exceeds the last bracket bound ${last}; add an open-ended bracket`);
+  }
   let total = 0;
   let lower = 0;
   for (const { upTo, rate } of brackets) {

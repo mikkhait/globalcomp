@@ -88,6 +88,9 @@ describe("compute", () => {
     [{ date: "2025-06-01" }, "NO_RULES"],
     [{ overheadMonthly: -1 }, "BAD_OVERHEAD"],
     [{ overheadMonthly: NaN }, "BAD_OVERHEAD"],
+    [{ gross: 0.001 }, "BAD_GROSS"],
+    [{ bandPoint: "p90" }, "BAD_BAND_POINT"],
+    [{ model: "contractor" }, "UNSUPPORTED_MODEL"],
   ])("rejects %o with %s", (patch, code) => {
     try {
       compute({ ...base, ...(patch as Partial<Scenario>) }, ds);

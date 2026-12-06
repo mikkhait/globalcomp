@@ -35,6 +35,14 @@ describe("v2.11.0 parity (legacy-flat)", () => {
         for (const level of LEVEL_IDS) {
           for (const bandPoint of POINTS) {
             const r = compute({ location, role, level, bandPoint, model: "employee", date: "2026-12-05" }, ds);
+            const v2Band = v2.countries[key].roles[role][level];
+            const pointMajor = { p25: v2Band.min, p50: Math.round((v2Band.min + v2Band.max) / 2), p75: v2Band.max }[bandPoint];
+            const bandCurrency = ds.bands.get(`${role}/${location}`)!.currency;
+            const usdPer = (c: string) => (c === "USD" ? 1 : ds.fx.usdPerUnit[c]!);
+            expect(r.gross, `${location}/${role}/${level}/${bandPoint} gross`).toBe(
+              convert(toMinor(pointMajor), usdPer(bandCurrency), usdPer(currency)),
+            );
+            if (bandCurrency !== currency) expect(r.fxUsed.pairs[`${bandCurrency}→${currency}`]).toBeDefined();
             const grossMajor = toMajor(r.gross);
             const v2Take = CalculationUtils.calculateTakeHome(grossMajor, empRates);
             const v2Over = CalculationUtils.calculateTotalOverhead(grossMajor, { ...erRates, fixedOverhead: 850 });
