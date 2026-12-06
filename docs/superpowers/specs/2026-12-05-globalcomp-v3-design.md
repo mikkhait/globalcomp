@@ -76,7 +76,7 @@ Take-home for the person and cross-location comparison support those two numbers
 | Country | Granularity |
 |---|---|
 | USA | **[Michael]** 4 states: **CA, NY, TX, WA**. Each is its own location with its own state rules (TX, WA: no state income tax; WA's payroll programs and CA SDI / NY SDI-PFL still apply) and **[Gena's call]** its own pay band, because public US pay data differs materially by state. |
-| Canada | **[Gena's call]** Ontario (federal + ON). |
+| Canada | **[Michael]** British Columbia only (federal + BC), 2026-12-06. |
 | Germany | Steuerklasse I, no church tax, statutory health insurance at the average Zusatzbeitrag, all contribution ceilings (BBG). |
 | UK, Spain, Poland, Lithuania, Slovakia, Ukraine | National rules, single resident filer. |
 

@@ -1,14 +1,14 @@
-# GlobalComp v3 — Plan 2a: Real tax rules for US (CA, NY, TX, WA), Canada (ON), UK
+# GlobalComp v3 — Plan 2a: Real tax rules for US (CA, NY, TX, WA), Canada (BC), UK
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the flat-rate `legacy-flat` rules with real, effective-dated, cap-accurate tax and payroll rules for 6 of the 12 locations (us-ca, us-ny, us-tx, us-wa, ca-on, uk), proven by golden tests, with Canada's 2027 CPP/EI change switching on by itself on 2027-01-01.
+**Goal:** Replace the flat-rate `legacy-flat` rules with real, effective-dated, cap-accurate tax and payroll rules for 6 of the 12 locations (us-ca, us-ny, us-tx, us-wa, ca-bc, uk), proven by golden tests, with Canada's 2027 CPP/EI change switching on by itself on 2027-01-01.
 
-**Architecture:** A location's tax becomes an ordered list of **components** (e.g. us-ca = `us-federal` + `us-ca`; ca-on = `ca-federal` + `ca-on`). Each component has its own effective-dated rule files, so federal 2027 can be published while a state is still on 2026. Components run in order and may read earlier components' lines (Ontario needs federal CPP/EI). Locations without components keep `legacy-flat`.
+**Architecture:** A location's tax becomes an ordered list of **components** (e.g. us-ca = `us-federal` + `us-ca`; ca-bc = `ca-federal` + `ca-bc`). Each component has its own effective-dated rule files, so federal 2027 can be published while a state is still on 2026. Components run in order and may read earlier components' lines (BC needs federal CPP/EI and taxable income). Locations without components keep `legacy-flat`.
 
 **Tech Stack:** As Plan 1 (TypeScript strict, Vitest, zod, yaml). Browser automation (Hermes `browser_exec`) for the official-calculator cross-checks in Task 11.
 
-**Spec:** `docs/superpowers/specs/2026-12-05-globalcomp-v3-design.md` · **Research (sources):** `docs/superpowers/research/2026-12-05-plan-2a/` (`us.json`, `canada.json`, `uk.json`, `VERIFICATION.md`)
+**Spec:** `docs/superpowers/specs/2026-12-05-globalcomp-v3-design.md` · **Research (sources):** `docs/superpowers/research/2026-12-05-plan-2a/` (`us.json`, `canada.json`, `uk.json`, `bc.md`, `VERIFICATION.md`)
 
 **Branch:** `v3/tax-2a`, based on `v3/foundation` @ `0e2ef5a` (PR #6, unmerged). PR targets `v3/foundation` until #6 merges.
 
@@ -26,22 +26,30 @@
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | **Employer profile** is a scenario input `employerSize: "small" \| "established"`, default `"established"`. Established = above all small-employer exemptions (Ontario EHT 1.95%, WA PFML employer share, NYC MCTMT 0.60% tier, UK apprenticeship levy). Small = exemptions apply. | These swing employer cost by 1–2% and depend on company size, which is the user's fact, not the location's. |
+| D1 | **Employer profile** is a scenario input `employerSize: "small" \| "established"`, default `"established"`. Established = above all small-employer exemptions (BC EHT 1.95% — payroll > $1.5M, WA PFML employer share, NYC MCTMT 0.60% tier, UK apprenticeship levy). Small = exemptions apply. | These swing employer cost by 1–2% and depend on company size, which is the user's fact, not the location's. |
 | D2 | **NY = New York City resident** (NYS + NYC tax). | Tech hiring in NY is overwhelmingly NYC; NYC tax is ~3.9%. |
 | D3 | NYC 2026 filing schedule unpublished → use the **2025** IT-201-I schedule, `verified: false`, note "2025 schedule; 2026 unpublished". | No estimate allowed; the 2025 schedule is the latest official one. |
 | D4 | **Not modelled, shown as such:** WA UI (rate = 115% of industry average, no published number), UK Employment Allowance (company-level, one-off), employer benefits. | A blank with a reason beats a guess. |
 | D5 | WA workers' comp (L&I) is per hour: annualise at **2,080 hours**; class **4904** (clerical office). Employer = composite − employee deduction. | Standard full-time year; office class is the only defensible default. |
-| D6 | Ontario WSIB: class **L** (professional, scientific, technical) rate up to the WSIB max insurable earnings. | Published class rate for software work. |
+| D6 | WorkSafeBC: CU **763007** (Computer Software) 0.15% up to the max assessable payroll ($130,800 in 2027). 2026 cap unsourced → 2026 WorkSafeBC is `notModelled`. | Published CU rate for software firms. |
+| D9 | **Canada = British Columbia only** (Michael, 2026-12-06). Location id `ca-bc` replaces `ca-on` everywhere (ids, migration, data, tests). | Michael's instruction. |
 | D7 | NY UI uses the 3.4% normal-rate cap on the $17,600 base, `verified: false`, note "subsidiary and RSF not included". | Only the cap was verified. |
 | D8 | US federal FUTA (0.6% on $7,000) lives in `us-federal`; the **state's** FUTA credit reduction (CA 1.5% for 2026) lives in the state component. | The reduction is a property of the state. |
 
 ## Review Focus
 
 1. **Stale rules after a boundary.** Scenario `date: 2027-03-01` for us-ca must use federal **2027** + CA **2026**, and the result must carry a `stale` notice for `us-ca`. Owned by Task 1.
-2. **Caps crossed mid-band.** Gross exactly at and $1 above each cap (SS wage base, CPP YMPE/YAMPE, EI MIE, UK UEL, PFML cap, WSIB max). Owned by each component task.
-3. **High-income phase-outs.** UK personal allowance taper (£100,000–£125,140), Canadian BPA reduction (29%→33% bracket band), NY recapture, CA Mental Health Services Tax over $1M. Owned by Tasks 3, 4, 8, 9, 10.
+2. **Caps crossed mid-band.** Gross exactly at and $1 above each cap (SS wage base, CPP YMPE/YAMPE, EI MIE, UK UEL, PFML cap, WorkSafeBC max). Owned by each component task.
+3. **High-income phase-outs.** UK personal allowance taper (£100,000–£125,140), Canadian BPA reduction (29%→33% bracket band), BC tax reduction phase-out, NY recapture, CA Mental Health Services Tax over $1M. Owned by Tasks 3, 4, 5, 8, 9, 10.
 4. **Employer profile.** `small` vs `established` changes only the D1 lines; nothing else. Owned by Task 1 + each affected component.
 5. **Legacy untouched.** The 6 locations still on `legacy-flat` keep exact v2 parity. Owned by Task 12.
+
+---
+
+### Task 0: Canada location becomes British Columbia
+
+**Files:** `v3/src/data/ids.ts`, `v3/scripts/migrate-v2.ts`, `v3/data/**` (re-generated), `v3/tests/data/migration.test.ts`, `v3/tests/parity/v2-parity.test.ts`, spec §5.
+- [ ] Change id `ca-on` → `ca-bc`, name "Canada — British Columbia", subdivision `BC` (v2 `canada` data, unchanged numbers). Re-run `npm run migrate`; `npm test` green incl. 900-case parity. Commit `refactor(v3): Canada location is British Columbia`.
 
 ---
 
@@ -154,10 +162,12 @@
 
 ---
 
-### Task 9: `ca-on` component
+### Task 9: `ca-bc` component
 
-**Rules (`canada.json`):** Ontario tax on federal `taxable` (read from `ctx.prior` / recompute): brackets 5.05/9.15/11.16/12.16/13.16; credits 5.05% × (BPA_on + cpp-base + EI) from `ctx.prior`; surtax 20% over first threshold + 36% over second (on basic Ontario tax); Ontario tax reduction (2 × basic − basic ON tax, floor 0); Ontario Health Premium schedule. Employer: EHT 1.95% established / 0 small (D1, exemption ≤ $1M payroll); WSIB class L 0.18 per $100 up to 121,700 (2026), 0.15 up to 126,700 (2027).
-- [ ] Golden: EHT $100,000 established **1,950**, small **0**; WSIB 2026 $150,000 → **219.06** (121,700 × 0.0018). Ontario income-tax values pinned in Task 11 from PDOC. RED → GREEN → commit `feat(v3): Ontario tax, OHP, EHT, WSIB`.
+**Files:** `caBc.ts`, kind `ca-bc`, data `data/tax/components/ca-bc/2026-01-01.yaml`, `2027-01-01.yaml`; Test `tests/golden/ca-bc.test.ts`
+
+**Rules (`bc.md`):** BC tax = brackets(federal `taxable`) − 5.60% × (13,216 + cpp-base + EI) − BC tax reduction, floor 0. Reduction = min(basic BC tax, max(0, 690 − 3.56% × (net income − 25,570))), net income = federal `taxable`. Brackets/BPA identical in 2026 and 2027 (indexation paused). Employer: EHT 1.95% established / 0 small (D1); WorkSafeBC 0.15% to $130,800 (2027 file only); 2026 file emits `notModelled` WorkSafeBC (D6).
+- [ ] Golden: 2026 $100,000 → taxable 98,873; BC basic = 0.056 × 50,363 + 0.077 × (98,873 − 50,363) = **6,555.60**; credits 0.056 × (13,216 + 3,519.45 + 1,123.07) = **1,000.08**; BC tax **5,555.52**. $40,000 → reduction applies (690 − 0.0356 × (taxable − 25,570)). EHT $100,000 established **1,950**, small **0**. 2027 $150,000 WorkSafeBC **196.20** (130,800 × 0.0015). RED → GREEN → commit `feat(v3): British Columbia tax, EHT, WorkSafeBC`.
 
 ---
 
@@ -174,10 +184,10 @@
 
 ### Task 11: Official-calculator cross-checks (Canada PDOC, GOV.UK)
 
-**Files:** `docs/superpowers/research/2026-12-05-plan-2a/calculator-checks.md`; extend `tests/golden/ca-federal.test.ts`, `ca-on.test.ts`, `uk.test.ts`
+**Files:** `docs/superpowers/research/2026-12-05-plan-2a/calculator-checks.md`; extend `tests/golden/ca-federal.test.ts`, `ca-bc.test.ts`, `uk.test.ts`
 
 - [ ] **Step 1:** In a browser (Hermes `browser_exec`), run CRA **PDOC** (Payroll Deductions Online Calculator) for Ontario, annual pay period, salary $60,000 / $100,000 / $200,000, 2026 (Jan–Dec 2026 tables), TD1 claim codes 1. Record federal tax, provincial tax, CPP, CPP2, EI exactly as shown, with screenshots saved next to the md.
-- [ ] **Step 2:** Pin those values as golden expectations for `ca-federal` + `ca-on` combined (tolerance ±1 CAD for tax, exact for CPP/EI). Run → if RED, debug the rule implementation, not the expectation (systematic-debugging). Document any principled difference (PDOC is withholding, not return liability) in the md before accepting it.
+- [ ] **Step 2:** Pin those values as golden expectations for `ca-federal` + `ca-bc` combined (tolerance ±1 CAD for tax, exact for CPP/EI). Run → if RED, debug the rule implementation, not the expectation (systematic-debugging). Document any principled difference (PDOC is withholding, not return liability) in the md before accepting it.
 - [ ] **Step 3:** Run the GOV.UK / HMRC take-home estimator (or HMRC "Check your Income Tax" tools if the estimator is unavailable) for £80,000 and £150,000, 2026/27; record and compare with Task 10 goldens.
 - [ ] **Step 4:** Commit `test(v3): official-calculator cross-checks (PDOC, HMRC)`.
 
@@ -185,12 +195,12 @@
 
 ### Task 12: Switch the six locations; keep the rest on legacy
 
-**Files:** `data/locations/{us-ca,us-ny,us-tx,us-wa,ca-on,uk}.yaml` (add `taxComponents`), delete their `data/tax/<loc>/legacy.yaml`; modify `tests/parity/v2-parity.test.ts` (only locations without `taxComponents`); create `scripts/v2-diff-report.ts` + `npm run report:v2-diff`
+**Files:** `data/locations/{us-ca,us-ny,us-tx,us-wa,ca-bc,uk}.yaml` (add `taxComponents`), delete their `data/tax/<loc>/legacy.yaml`; modify `tests/parity/v2-parity.test.ts` (only locations without `taxComponents`); create `scripts/v2-diff-report.ts` + `npm run report:v2-diff`
 
 - [ ] **Step 1:** Update parity test to iterate locations without `taxComponents` and assert the case count is **6 × 5 × 5 × 3 = 450**. Add a test that every switched location's `compute` returns no `legacy-flat` rule in `rulesUsed`.
 - [ ] **Step 2:** RED → edit data → GREEN; `npm run data:check` passes.
 - [ ] **Step 3:** `report:v2-diff` prints, for each switched location × L2/L4/L6 at P50: v2 take-home vs v3, v2 employer cost vs v3, % difference. Save the output to `docs/superpowers/research/2026-12-05-plan-2a/v2-vs-v3.md` (this is what Michael will read).
-- [ ] **Step 4:** Commit `feat(v3): real tax rules live for US, Canada (ON), UK`. Push branch, open PR to `v3/foundation`. Do not merge.
+- [ ] **Step 4:** Commit `feat(v3): real tax rules live for US, Canada (BC), UK`. Push branch, open PR to `v3/foundation`. Do not merge.
 
 ---
 
