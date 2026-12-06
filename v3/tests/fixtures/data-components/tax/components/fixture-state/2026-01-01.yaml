@@ -1,0 +1,6 @@
+component: fixture-state
+kind: fixture-state
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source: { name: "fixture", asOf: "2026-01-01", verified: true }
+params: { share: 0.10 }

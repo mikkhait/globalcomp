@@ -5,12 +5,14 @@ import type { z } from "zod";
 import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type BandKey, type LocationId } from "./ids";
 import {
   BandSetSchema,
+  ComponentRuleSetSchema,
   FxSnapshotSchema,
   LevelsContentSchema,
   LocationSchema,
   RolesContentSchema,
   TaxRuleSetSchema,
   type BandSet,
+  type ComponentRuleSet,
   type Content,
   type FxSnapshot,
   type Location,
@@ -20,6 +22,8 @@ import {
 export interface Dataset {
   locations: Map<LocationId, Location>;
   rules: Map<LocationId, TaxRuleSet[]>;
+  /** Component id -> its effective-dated rule sets. */
+  componentRules: Map<string, ComponentRuleSet[]>;
   bands: Map<BandKey, BandSet>;
   /** Latest FX month. */
   fx: FxSnapshot;
@@ -77,7 +81,7 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
 
   // Tax rule sets
   const rules = new Map<LocationId, TaxRuleSet[]>();
-  for (const locDir of subdirs(join(dir, "tax"))) {
+  for (const locDir of subdirs(join(dir, "tax")).filter((d) => d !== "components")) {
     for (const f of yamlFiles(join(dir, "tax", locDir))) {
       const path = join(dir, "tax", locDir, f);
       const rs = read(path, TaxRuleSetSchema);
@@ -89,6 +93,20 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
       }
       list.push(rs);
       rules.set(rs.location, list);
+    }
+  }
+
+  // Component rule sets
+  const componentRules = new Map<string, ComponentRuleSet[]>();
+  for (const compDir of subdirs(join(dir, "tax", "components"))) {
+    for (const f of yamlFiles(join(dir, "tax", "components", compDir))) {
+      const path = join(dir, "tax", "components", compDir, f);
+      const rs = read(path, ComponentRuleSetSchema);
+      if (rs.component !== compDir) throw new DataError(rel(path), `component "${rs.component}" does not match directory`);
+      if (rs.effectiveFrom !== basename(f, ".yaml")) throw new DataError(rel(path), `effectiveFrom ${rs.effectiveFrom} does not match file name`);
+      const list = componentRules.get(compDir) ?? [];
+      list.push(rs);
+      componentRules.set(compDir, list);
     }
   }
 
@@ -140,8 +158,15 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
   };
 
   // Cross-file checks
-  for (const id of locations.keys()) {
-    if (!rules.has(id)) throw new DataError(`tax/${id}/`, `location "${id}" has no tax rule set`);
+  for (const [id, loc] of locations) {
+    if (loc.taxComponents) {
+      if (rules.has(id)) throw new DataError(`tax/${id}/`, `location "${id}" has both taxComponents and a legacy rule set`);
+      for (const c of loc.taxComponents) {
+        if (!componentRules.has(c)) throw new DataError(`locations/${id}.yaml`, `unknown tax component "${c}"`);
+      }
+    } else if (!rules.has(id)) {
+      throw new DataError(`tax/${id}/`, `location "${id}" has no tax rule set`);
+    }
   }
   if (requireComplete) {
     for (const id of LOCATION_IDS) {
@@ -163,5 +188,5 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
     if (!hasRate(band.currency)) throw new DataError(fxFile, `no FX rate for ${band.currency} (used by band ${key})`);
   }
 
-  return { locations, rules, bands, fx: fx!, content, warnings };
+  return { locations, rules, componentRules, bands, fx: fx!, content, warnings };
 }

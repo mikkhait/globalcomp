@@ -8,7 +8,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { compileData } from "../src/data/compile";
+import { checkComponentParams, compileData } from "../src/data/compile";
+import "../src/engine/index";
+import { getJurisdiction, registeredKinds } from "../src/engine/registry";
 import { DataError } from "../src/data/load";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -18,6 +20,13 @@ const dir = values.dir ?? join(ROOT, "data");
 try {
   const compiled = compileData(dir);
   for (const w of compiled.warnings) console.error(`warning: ${w}`);
+  const paramErrors = checkComponentParams(compiled, (kind) =>
+    registeredKinds().includes(kind) ? (getJurisdiction(kind).params ?? { safeParse: () => ({ success: true }) }) : undefined,
+  );
+  if (paramErrors.length) {
+    for (const e of paramErrors) console.error(`data error: ${e}`);
+    process.exit(1);
+  }
   if (values.check) {
     console.log(`data OK: ${Object.keys(compiled.locations).length} locations, ${Object.keys(compiled.bands).length} bands, FX ${compiled.fx.month}`);
   } else {

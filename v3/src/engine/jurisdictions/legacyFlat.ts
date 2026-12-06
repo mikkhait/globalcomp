@@ -9,19 +9,20 @@ import type { Jurisdiction, Line } from "../types";
 
 const MAX_EMPLOYEE_RATE = 0.95;
 
-export const legacyFlat: Jurisdiction<LegacyFlatRules> = {
+export const legacyFlat: Jurisdiction = {
   kind: "legacy-flat",
-  employee(gross: Minor, rules: LegacyFlatRules) {
-    const { incomeTax, socialSecurity, other } = rules.employee;
+  employee(gross: Minor, rules: any) {
+    const r = rules as LegacyFlatRules;
+    const { incomeTax, socialSecurity, other } = r.employee;
     const total = incomeTax + socialSecurity + other;
     const scale = total > MAX_EMPLOYEE_RATE ? MAX_EMPLOYEE_RATE / total : 1;
     const line = (id: string, label: string, rate: number): Line => ({
       id,
       label,
       amount: mulRate(gross, rate),
-      source: rules.source,
+      source: r.source,
     });
-    const { employerTax, workersComp, otherFees } = rules.employer;
+    const { employerTax, workersComp, otherFees } = r.employer;
     return {
       incomeTax: [line("incomeTax", "Income tax (flat estimate)", incomeTax * scale)],
       social: [

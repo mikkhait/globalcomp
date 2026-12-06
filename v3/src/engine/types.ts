@@ -1,8 +1,10 @@
+import type { ZodType } from "zod";
 import type { LevelId, LocationId, RoleId } from "../data/ids";
-import type { BandSet, Source, TaxRuleSet } from "../data/schema";
+import type { BandSet, Source } from "../data/schema";
 import type { Minor } from "./money";
 
 export type BandPoint = "p25" | "p50" | "p75";
+export type EmployerSize = "small" | "established";
 
 export interface Scenario {
   location: LocationId;
@@ -19,6 +21,11 @@ export interface Scenario {
   bonusPct?: number;
   /** Override for monthly overhead, major units, in the location's overhead currency. */
   overheadMonthly?: number;
+  /**
+   * "established" (default): payroll above small-employer exemptions (BC EHT 1.95%, NYC MCTMT top tier,
+   * WA PFML employer share, UK apprenticeship levy). "small": those exemptions apply.
+   */
+  employerSize?: EmployerSize;
 }
 
 export interface Line {
@@ -28,15 +35,41 @@ export interface Line {
   source: Source;
 }
 
+export interface NotModelled {
+  id: string;
+  label: string;
+  reason: string;
+}
+
 export interface JurisdictionLines {
   incomeTax: Line[];
   social: Line[];
   employer: Line[];
+  notModelled?: NotModelled[];
+  /** Taxable income this component computed, for later components (BC reads federal taxable). */
+  taxable?: Minor;
 }
 
-export interface Jurisdiction<R extends TaxRuleSet = TaxRuleSet> {
-  kind: R["kind"];
-  employee(gross: Minor, rules: R): JurisdictionLines;
+export interface JurisdictionContext {
+  date: string;
+  employerSize: EmployerSize;
+  /** Lines from earlier components, merged; `taxable` is the latest one set. */
+  prior: JurisdictionLines;
+}
+
+/** A component rule set as handed to its jurisdiction, with `params` already validated. */
+export interface RulesFor<P> {
+  kind: string;
+  effectiveFrom: string;
+  source: Source;
+  params: P;
+}
+
+export interface Jurisdiction<P = any> {
+  kind: string;
+  /** Schema for component `params`; absent for legacy location-level kinds. */
+  params?: ZodType<P>;
+  employee(gross: Minor, rules: RulesFor<P>, ctx: JurisdictionContext): JurisdictionLines;
 }
 
 export interface Result {
@@ -48,7 +81,11 @@ export interface Result {
   employer: { contributions: Line[]; overhead: Line; totalCost: Minor };
   /** `pairs["USD→PLN"]` = units of PLN per one USD actually applied. */
   fxUsed: { month: string; pairs: Record<string, number> };
-  rulesUsed: { location: LocationId; kind: string; effectiveFrom: string; source: Source }[];
+  rulesUsed: { location: LocationId; component?: string; kind: string; effectiveFrom: string; source: Source }[];
+  /** Components whose rules were used on/after the date a successor was due. */
+  stale: { component: string; effectiveFrom: string; expectedNextFrom: string }[];
+  /** Costs or deductions knowingly left out, with reasons. */
+  notModelled: NotModelled[];
 }
 
 export type ScenarioErrorCode =
@@ -60,9 +97,11 @@ export type ScenarioErrorCode =
   | "BAD_DATE"
   | "BAD_OVERHEAD"
   | "BAD_BAND_POINT"
+  | "BAD_EMPLOYER_SIZE"
   | "UNSUPPORTED_MODEL"
   | "NO_RULES"
-  | "NO_JURISDICTION";
+  | "NO_JURISDICTION"
+  | "BAD_RULES";
 
 export class ScenarioError extends Error {
   constructor(

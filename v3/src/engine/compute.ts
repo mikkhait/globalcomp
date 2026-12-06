@@ -4,7 +4,14 @@ import type { Source } from "../data/schema";
 import { isIsoDate, NoRulesInForceError, selectInForce } from "./effective";
 import { addMinor, convert, mulRate, toMinor, type Minor } from "./money";
 import { getJurisdiction } from "./registry";
-import { ScenarioError, type Line, type Result, type Scenario } from "./types";
+import {
+  ScenarioError,
+  type JurisdictionContext,
+  type JurisdictionLines,
+  type Line,
+  type Result,
+  type Scenario,
+} from "./types";
 
 const sum = (lines: Line[]): Minor => addMinor(...lines.map((l) => l.amount));
 
@@ -29,6 +36,10 @@ export function compute(s: Scenario, ds: Dataset): Result {
   if (s.overheadMonthly !== undefined && !(Number.isFinite(s.overheadMonthly) && s.overheadMonthly >= 0)) {
     throw new ScenarioError("BAD_OVERHEAD", `overheadMonthly must be a non-negative number, got ${s.overheadMonthly}`);
   }
+  const employerSize = s.employerSize ?? "established";
+  if (employerSize !== "established" && employerSize !== "small") {
+    throw new ScenarioError("BAD_EMPLOYER_SIZE", `employerSize must be "small" or "established", got "${s.employerSize}"`);
+  }
   const band = ds.bands.get(`${s.role}/${s.location}` as BandKey);
   if (!band) throw new ScenarioError("UNKNOWN_ROLE", `no band for ${s.role} in ${s.location}`);
 
@@ -49,14 +60,45 @@ export function compute(s: Scenario, ds: Dataset): Result {
   const gross = addMinor(base, mulRate(base, bonusPct / 100));
 
   // 5–6. Rules in force -> jurisdiction lines
-  let rules;
-  try {
-    rules = selectInForce(ds.rules.get(location.id) ?? [], s.date);
-  } catch (e) {
-    if (e instanceof NoRulesInForceError) throw new ScenarioError("NO_RULES", `no tax rules for ${location.id} on ${s.date}`);
-    throw e;
+  const inForce = <T extends { effectiveFrom: string; effectiveTo?: string }>(list: T[], what: string): T => {
+    try {
+      return selectInForce(list, s.date);
+    } catch (e) {
+      if (e instanceof NoRulesInForceError) throw new ScenarioError("NO_RULES", `no ${what} rules on ${s.date}`);
+      throw e;
+    }
+  };
+  const lines: JurisdictionLines = { incomeTax: [], social: [], employer: [], notModelled: [] };
+  const rulesUsed: Result["rulesUsed"] = [];
+  const stale: Result["stale"] = [];
+  if (location.taxComponents) {
+    for (const component of location.taxComponents) {
+      const rs = inForce(ds.componentRules.get(component) ?? [], `${component} tax`);
+      const j = getJurisdiction(rs.kind);
+      const parsed = j.params ? j.params.safeParse(rs.params) : { success: true as const, data: rs.params };
+      if (!parsed.success) {
+        throw new ScenarioError("BAD_RULES", `${component} ${rs.effectiveFrom}: ${parsed.error.issues.map((i) => i.path.join(".") + " " + i.message).join("; ")}`);
+      }
+      const ctx: JurisdictionContext = { date: s.date, employerSize, prior: lines };
+      const out = j.employee(gross, { kind: rs.kind, effectiveFrom: rs.effectiveFrom, source: rs.source, params: parsed.data }, ctx);
+      lines.incomeTax.push(...out.incomeTax);
+      lines.social.push(...out.social);
+      lines.employer.push(...out.employer);
+      lines.notModelled!.push(...(out.notModelled ?? []));
+      if (out.taxable !== undefined) lines.taxable = out.taxable;
+      rulesUsed.push({ location: location.id, component, kind: rs.kind, effectiveFrom: rs.effectiveFrom, source: rs.source });
+      if (rs.expectedNextFrom && s.date >= rs.expectedNextFrom) {
+        stale.push({ component, effectiveFrom: rs.effectiveFrom, expectedNextFrom: rs.expectedNextFrom });
+      }
+    }
+  } else {
+    const rules = inForce(ds.rules.get(location.id) ?? [], `${location.id} tax`);
+    const out = getJurisdiction(rules.kind).employee(gross, rules as any, { date: s.date, employerSize, prior: lines });
+    lines.incomeTax.push(...out.incomeTax);
+    lines.social.push(...out.social);
+    lines.employer.push(...out.employer);
+    rulesUsed.push({ location: location.id, kind: rules.kind, effectiveFrom: rules.effectiveFrom, source: rules.source });
   }
-  const lines = getJurisdiction(rules.kind).employee(gross, rules);
 
   // 7. Overhead
   const overrideSource: Source = { name: "user override", asOf: s.date, verified: false };
@@ -77,6 +119,8 @@ export function compute(s: Scenario, ds: Dataset): Result {
     employee: { incomeTax: lines.incomeTax, social: lines.social, net, effectiveRate: (gross - net) / gross },
     employer: { contributions: lines.employer, overhead, totalCost: addMinor(gross, sum(lines.employer), overhead.amount) },
     fxUsed: { month: ds.fx.month, pairs },
-    rulesUsed: [{ location: location.id, kind: rules.kind, effectiveFrom: rules.effectiveFrom, source: rules.source }],
+    rulesUsed,
+    stale,
+    notModelled: lines.notModelled!,
   };
 }

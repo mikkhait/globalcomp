@@ -35,6 +35,8 @@ export const LocationSchema = z.object({
   }),
   overhead: z.object({ monthly: Amount, currency: Currency, source: SourceSchema }),
   notes: z.string().optional(),
+  /** Tax components run in order (e.g. ["us-federal", "us-ca"]). Absent = legacy rule set in tax/<loc>/. */
+  taxComponents: z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1).optional(),
 });
 
 const DatedFields = { effectiveFrom: IsoDate, effectiveTo: IsoDate.optional() };
@@ -48,8 +50,23 @@ export const LegacyFlatRulesSchema = z.object({
   source: SourceSchema,
 });
 
-/** Discriminated on `kind`. Plan 2 adds real jurisdiction kinds here. */
+/** Legacy, location-level rule sets (tax/<loc>/*.yaml). */
 export const TaxRuleSetSchema = z.discriminatedUnion("kind", [LegacyFlatRulesSchema]);
+
+/**
+ * Component rule sets (tax/components/<component>/<effectiveFrom>.yaml).
+ * `params` is validated by the jurisdiction that owns `kind` (see engine/registry + data:check).
+ */
+export const ComponentRuleSetSchema = z.object({
+  component: z.string().regex(/^[a-z0-9-]+$/),
+  kind: z.string().min(1),
+  ...DatedFields,
+  /** When a successor rule set is due; using these rules on/after it marks the result stale. */
+  expectedNextFrom: IsoDate.optional(),
+  source: SourceSchema,
+  notes: z.string().optional(),
+  params: z.record(z.string(), z.unknown()),
+});
 
 const BandPointsSchema = z.object({ p25: PositiveAmount, p50: PositiveAmount, p75: PositiveAmount });
 
@@ -77,6 +94,7 @@ export type Source = z.infer<typeof SourceSchema>;
 export type Location = z.infer<typeof LocationSchema>;
 export type LegacyFlatRules = z.infer<typeof LegacyFlatRulesSchema>;
 export type TaxRuleSet = z.infer<typeof TaxRuleSetSchema>;
+export type ComponentRuleSet = z.infer<typeof ComponentRuleSetSchema>;
 export type BandSet = z.infer<typeof BandSetSchema>;
 export type FxSnapshot = z.infer<typeof FxSnapshotSchema>;
 export interface Content {

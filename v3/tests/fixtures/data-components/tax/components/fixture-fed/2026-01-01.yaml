@@ -1,0 +1,5 @@
+component: fixture-fed
+kind: fixture-fed
+effectiveFrom: "2026-01-01"
+source: { name: "fixture", asOf: "2026-01-01", verified: true }
+params: { rate: 0.10 }
