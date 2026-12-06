@@ -1,0 +1,15 @@
+id: pl
+name: Poland
+country: PL
+currency: PLN
+costOfLiving:
+  index: 44.2
+  rent: { min: 2900, max: 5200 }
+  meal: 42
+  transport: 130
+  utilities: 850
+  source: { name: "fixture", asOf: "2026-12-01", verified: true }
+overhead:
+  monthly: 850
+  currency: USD
+  source: { name: "fixture", asOf: "2026-12-01", verified: true }
