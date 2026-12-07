@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import compiled from "virtual:dataset";
 import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type RoleId } from "../data/ids";
 import { compute, hydrateDataset, todayLocal, toMajor, type BandPoint, type Result } from "../engine/browser";
+import { bandRows } from "./bands";
 import { money, pct } from "./format";
+import { toUsd } from "./fx";
 import { parseSearch, toSearch, type Screen, type UiState } from "./url";
 
 const ds = hydrateDataset(compiled);
@@ -214,6 +216,10 @@ function RoleCost(props: {
               </select>
             </label>
           </details>
+          {state.role && state.level && <RoleBrief role={state.role} level={state.level} />}
+          {state.role && state.location && (
+            <BandChart role={state.role} location={state.location} selected={state.level} currency={result.value.band.currency} />
+          )}
           <Lines title="Employee" result={result.value} />
           <Lines title="Employer" result={result.value} employer />
           {result.value.stale.length > 0 && (
@@ -281,21 +287,30 @@ function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) 
   if (!state.role || !state.level) {
     return <p class="hint">Pick a role and level on Role cost first.</p>;
   }
+  const fx = ds.fx.usdPerUnit as Record<string, number>;
   const rows = LOCATION_IDS.map((location) => {
     try {
       const r = compute(
         { location, role: state.role!, level: state.level!, model: "employee", date: todayLocal(), bandPoint: state.bandPoint ?? "p50" },
         ds,
       );
-      return { location, r, err: null as string | null };
+      return {
+        location,
+        r,
+        err: null as string | null,
+        costUsd: toUsd(toMajor(r.employer.totalCost), r.currency, fx),
+        netUsd: toUsd(toMajor(r.employee.net), r.currency, fx),
+        grossUsd: toUsd(toMajor(r.gross), r.currency, fx),
+      };
     } catch (e) {
-      return { location, r: null, err: e instanceof Error ? e.message : String(e) };
+      return { location, r: null, err: e instanceof Error ? e.message : String(e), costUsd: 0, netUsd: 0, grossUsd: 0 };
     }
   });
+  const maxCost = Math.max(...rows.map((row) => row.costUsd), 1);
   return (
     <main>
       <p>
-        {ROLE_LABEL[state.role]} {state.level} at { (state.bandPoint ?? "p50").toUpperCase() }
+        {ROLE_LABEL[state.role]} {state.level} at {(state.bandPoint ?? "p50").toUpperCase()} · amounts in USD
       </p>
       <table>
         <thead>
@@ -304,6 +319,7 @@ function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) 
             <th>Company cost</th>
             <th>Take-home</th>
             <th>Gross</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -316,18 +332,157 @@ function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) 
               </td>
               {row.r ? (
                 <>
-                  <td>{money(toMajor(row.r.employer.totalCost), row.r.currency)}</td>
-                  <td>{money(toMajor(row.r.employee.net), row.r.currency)}</td>
-                  <td>{money(toMajor(row.r.gross), row.r.currency)}</td>
+                  <td>{money(row.costUsd, "USD")}</td>
+                  <td>{money(row.netUsd, "USD")}</td>
+                  <td>{money(row.grossUsd, "USD")}</td>
+                  <td>
+                    <div class="bar-track" aria-hidden="true">
+                      <div class="bar-range" style={{ left: "0%", width: `${(100 * row.costUsd) / maxCost}%` }} />
+                    </div>
+                  </td>
                 </>
               ) : (
-                <td colSpan={3}>{row.err}</td>
+                <td colSpan={4}>{row.err}</td>
               )}
             </tr>
           ))}
         </tbody>
       </table>
+      <ColChart highlight={state.location} />
     </main>
+  );
+}
+
+function ColChart(props: { highlight?: LocationId }) {
+  const fx = ds.fx.usdPerUnit as Record<string, number>;
+  const rows = LOCATION_IDS.map((id) => {
+    const loc = ds.locations.get(id);
+    if (!loc) return null;
+    const c = loc.costOfLiving;
+    const cur = loc.currency;
+    return {
+      id,
+      name: loc.name,
+      rent: toUsd((c.rent.min + c.rent.max) / 2, cur, fx),
+      meal: toUsd(c.meal, cur, fx),
+      transport: toUsd(c.transport, cur, fx),
+      utilities: toUsd(c.utilities, cur, fx),
+    };
+  }).filter((x): x is NonNullable<typeof x> => x !== null);
+  const max = Math.max(...rows.flatMap((r) => [r.rent, r.meal, r.transport, r.utilities]), 1);
+  return (
+    <section>
+      <h2>Cost of living</h2>
+      <p class="notes">Monthly, converted to USD. Legacy v2 figures — unverified.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Location</th>
+            <th>Rent (avg)</th>
+            <th>Meal</th>
+            <th>Transport</th>
+            <th>Utilities</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} class={r.id === props.highlight ? "hilite" : undefined}>
+              <td>
+                {LOC_META[r.id].flag} {LOC_META[r.id].label}
+              </td>
+              {(["rent", "meal", "transport", "utilities"] as const).map((k) => (
+                <td key={k}>
+                  {money(r[k], "USD")}
+                  <div class="bar-track thin" aria-hidden="true">
+                    <div class="bar-range" style={{ left: "0%", width: `${(100 * r[k]) / max}%` }} />
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+type RoleCopy = { title: string; description?: string; responsibilities?: string[]; skills?: string[] };
+
+function RoleBrief(props: { role: RoleId; level: LevelId }) {
+  const copy = ds.content.roles[props.role]?.[props.level] as RoleCopy | undefined;
+  if (!copy?.title) return null;
+  return (
+    <section class="role-brief">
+      <h2>{copy.title}</h2>
+      {copy.description && <p>{copy.description}</p>}
+      {(copy.responsibilities?.length || copy.skills?.length) && (
+        <details>
+          <summary>Role expectations</summary>
+          {copy.responsibilities && copy.responsibilities.length > 0 && (
+            <>
+              <h3>Responsibilities</h3>
+              <ul>
+                {copy.responsibilities.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {copy.skills && copy.skills.length > 0 && (
+            <>
+              <h3>Skills</h3>
+              <ul>
+                {copy.skills.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </details>
+      )}
+    </section>
+  );
+}
+
+function BandChart(props: { role: RoleId; location: LocationId; selected?: LevelId; currency: string }) {
+  const band = ds.bands.get(`${props.role}/${props.location}`);
+  if (!band) return null;
+  const rows = bandRows(band.levels);
+  const max = Math.max(...rows.map((r) => r.p75), 1);
+  return (
+    <section>
+      <h2>Salary brackets</h2>
+      <p class="notes">
+        P25–P75 in {props.currency}. {band.confidence === "unverified" ? "Legacy v2 bands — unverified." : band.confidence}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Level</th>
+            <th>P25</th>
+            <th>P50</th>
+            <th>P75</th>
+            <th>Range</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.level} class={r.level === props.selected ? "hilite" : undefined}>
+              <td>{r.level}</td>
+              <td>{money(r.p25, props.currency)}</td>
+              <td>{money(r.p50, props.currency)}</td>
+              <td>{money(r.p75, props.currency)}</td>
+              <td>
+                <div class="bar-track" aria-hidden="true">
+                  <div class="bar-range" style={{ left: `${(100 * r.p25) / max}%`, width: `${(100 * (r.p75 - r.p25)) / max}%` }} />
+                  <div class="bar-p50" style={{ left: `${(100 * r.p50) / max}%` }} />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

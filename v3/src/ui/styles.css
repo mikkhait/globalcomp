@@ -65,6 +65,12 @@ th, td { text-align: left; padding: 0.45rem 0.3rem; border-bottom: 1px solid #2c
 .linkish { background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; min-height: 44px; }
 a { color: #7db4ff; }
 .notes { color: var(--muted); font-size: 0.85rem; }
+.role-brief h2 { font-size: 1.1rem; margin: 1rem 0 0.4rem; }
+.role-brief h3 { font-size: 0.9rem; margin: 0.6rem 0 0.3rem; }
+.bar-track { position: relative; height: 10px; background: #2c3a4d; border-radius: 6px; min-width: 80px; }
+.bar-track.thin { height: 6px; margin-top: 0.25rem; }
+.bar-range { position: absolute; top: 0; height: 100%; background: var(--accent); border-radius: 6px; }
+.bar-p50 { position: absolute; top: -2px; width: 3px; height: 14px; background: #fff; border-radius: 1px; }
 @media (max-width: 420px) {
   .chip-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
 }
