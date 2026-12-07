@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import compiled from "virtual:dataset";
 import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type RoleId } from "../data/ids";
+import type { ComponentRuleSet } from "../data/schema";
 import { compute, hydrateDataset, todayLocal, toMajor, type BandPoint, type Result } from "../engine/browser";
 import { bandRows } from "./bands";
 import { money, pct } from "./format";
@@ -90,8 +91,9 @@ export function App() {
 
   return (
     <div class="app">
+      <p class="purpose">What a role really costs in 12 locations — and what to pay.</p>
       <header class="top">
-        <h1>Global Compensation</h1>
+        <div class="brand">Global Compensation</div>
         <nav class="tabs" aria-label="Screens">
           {(["role", "compare", "about"] as Screen[]).map((s) => (
             <button type="button" class={state.screen === s ? "tab on" : "tab"} onClick={() => set({ screen: s })}>
@@ -105,7 +107,7 @@ export function App() {
         <RoleCost state={state} set={set} result={result} gross={gross} setGross={setGross} bonus={bonus} setBonus={setBonus} size={size} setSize={setSize} />
       )}
       {state.screen === "compare" && <Compare state={state} set={set} />}
-      {state.screen === "about" && <About result={result.ok ? result.value : null} />}
+      {state.screen === "about" && <About />}
     </div>
   );
 }
@@ -169,10 +171,12 @@ function RoleCost(props: {
         <section class="hero-card" aria-live="polite">
           <div class="hero-label">Annual cost to the company</div>
           <div class="hero-value">{money(toMajor(result.value.employer.totalCost), result.value.currency)}</div>
-          <div class="hero-sub">Take-home {money(toMajor(result.value.employee.net), result.value.currency)} · effective tax {pct(result.value.employee.effectiveRate)}</div>
+          <div class="hero-sub">
+            Take-home <strong>{money(toMajor(result.value.employee.net), result.value.currency)}</strong> · effective tax {pct(result.value.employee.effectiveRate)}
+          </div>
           <div class="hero-meta">
-            Band {result.value.band.point.toUpperCase()} · {result.value.band.confidence}
-            {result.value.band.confidence === "unverified" ? " (legacy v2)" : ""}
+            <span>Band {result.value.band.point.toUpperCase()}</span>
+            {result.value.band.confidence === "unverified" && <span class="tag">Indicative band</span>}
           </div>
         </section>
       )}
@@ -222,9 +226,6 @@ function RoleCost(props: {
           )}
           <Lines title="Employee" result={result.value} />
           <Lines title="Employer" result={result.value} employer />
-          {result.value.stale.length > 0 && (
-            <p class="warn">Stale rules: {result.value.stale.map((s) => `${s.component} (next due ${s.expectedNextFrom})`).join("; ")}</p>
-          )}
           {result.value.notModelled.length > 0 && (
             <ul class="notes">
               {result.value.notModelled.map((n) => (
@@ -373,7 +374,7 @@ function ColChart(props: { highlight?: LocationId }) {
   return (
     <section>
       <h2>Cost of living</h2>
-      <p class="notes">Monthly, converted to USD. Legacy v2 figures — unverified.</p>
+      <p class="notes">Monthly, converted to USD.</p>
       <table>
         <thead>
           <tr>
@@ -452,9 +453,7 @@ function BandChart(props: { role: RoleId; location: LocationId; selected?: Level
   return (
     <section>
       <h2>Salary brackets</h2>
-      <p class="notes">
-        P25–P75 in {props.currency}. {band.confidence === "unverified" ? "Legacy v2 bands — unverified." : band.confidence}
-      </p>
+      <p class="notes">P25–P75 base pay in {props.currency}, before bonus.</p>
       <table>
         <thead>
           <tr>
@@ -486,34 +485,98 @@ function BandChart(props: { role: RoleId; location: LocationId; selected?: Level
   );
 }
 
-function About(props: { result: Result | null }) {
-  const sources = props.result?.rulesUsed ?? [];
+const REAL_TAX: LocationId[] = ["us-ca", "us-ny", "us-tx", "us-wa", "ca-bc", "uk"];
+
+function About() {
+  const seen = new Map<string, { name: string; url?: string; asOf: string; components: Set<string> }>();
+  for (const [component, list] of Object.entries(compiled.componentRules) as [string, ComponentRuleSet[]][]) {
+    for (const rs of list) {
+      const key = rs.source.url ?? rs.source.name;
+      const entry = seen.get(key) ?? { name: rs.source.name, url: rs.source.url, asOf: rs.source.asOf, components: new Set<string>() };
+      entry.components.add(component);
+      if (rs.source.asOf > entry.asOf) entry.asOf = rs.source.asOf;
+      seen.set(key, entry);
+    }
+  }
+  const taxSources = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const flat = LOCATION_IDS.filter((id) => !REAL_TAX.includes(id));
+  const flatRate = compiled.rules[flat[0] ?? "de"]?.[0];
+  const bandSource = compiled.bands["engineer/us-ca"]?.sources[0];
+  const colSource = compiled.locations[LOCATION_IDS[0] ?? "us-ca"]?.costOfLiving.source;
   return (
-    <main>
-      <h2>Release notes</h2>
-      <p>v3.0.0 — tax engine in the browser. Real tax for California, New York, Texas, Washington, British Columbia, UK. Other countries still use v2 flat rates. Bands are still legacy v2.11.0.</p>
-      <p>FX snapshot {ds.fx.month}.</p>
-      <h2>Rules used (last compute)</h2>
-      {sources.length === 0 ? (
-        <p class="hint">Run a Role cost first.</p>
-      ) : (
-        <ul>
-          {sources.map((s, i) => (
-            <li key={i}>
-              {s.component ?? s.location} · {s.kind} from {s.effectiveFrom} · {s.source.name} ({s.source.asOf}
-              {s.source.verified ? ", verified" : ", unverified"})
-              {s.source.url ? (
-                <>
-                  {" "}
-                  <a href={s.source.url} target="_blank" rel="noreferrer">
-                    source
-                  </a>
-                </>
-              ) : null}
-            </li>
+    <main class="about">
+      <h2>How these numbers are made</h2>
+      <p>
+        Pick a role, a level and a location. The tool adds up what that person takes home and what the company pays in total, line by line, using the
+        published tax and contribution rules for that place.
+      </p>
+      <div class="about-grid">
+        <div class="fact">
+          <b>Company cost</b>
+          Base pay + bonus + employer taxes and contributions + monthly overhead.
+        </div>
+        <div class="fact">
+          <b>Take-home</b>
+          Base pay + bonus − employee income tax and social contributions.
+        </div>
+        <div class="fact">
+          <b>Salary band</b>P25 / P50 / P75 base pay for the role and level. The P50 is the default.
+        </div>
+        <div class="fact">
+          <b>Compare</b>
+          The same role and level across all 12 locations, converted to USD.
+        </div>
+      </div>
+
+      <h2>Where the tax rules come from</h2>
+      <p>California, New York, Texas, Washington, British Columbia and the UK use the official rate tables. Each table is dated and switches automatically when a new one takes effect.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Applies to</th>
+            <th>As of</th>
+          </tr>
+        </thead>
+        <tbody>
+          {taxSources.map((s) => (
+            <tr key={s.name}>
+              <td>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.name}</a> : s.name}</td>
+              <td>{[...s.components].join(", ")}</td>
+              <td>{s.asOf}</td>
+            </tr>
           ))}
-        </ul>
-      )}
+        </tbody>
+      </table>
+
+      <h2>What is simplified</h2>
+      <ul>
+        <li>
+          <strong>Salary bands are indicative.</strong> They come from the tool's earlier dataset{bandSource ? ` (as of ${bandSource.asOf})` : ""} and have not yet been
+          re-sourced from public market data. Use them as a starting point, not a market quote.
+        </li>
+        <li>
+          <strong>Six locations use flat rates.</strong> Germany, Spain, Poland, Lithuania, Slovakia and Ukraine apply a single income-tax and social-security percentage
+          {flatRate ? ` (last reviewed ${flatRate.source.asOf})` : ""} instead of full brackets.
+        </li>
+        <li>
+          <strong>Cost of living and overhead are estimates.</strong>
+          {colSource ? `Last reviewed ${colSource.asOf}. ` : ""}Cost-of-living figures are monthly; overhead is a flat monthly amount per location.
+        </li>
+        <li>
+          <strong>One personal situation is assumed.</strong> Single filer, standard deduction, employee on payroll. Contractor arrangements, dependants and other
+          deductions are not modelled.
+        </li>
+        <li>
+          <strong>Exchange rates are a snapshot.</strong> {ds.fx.month}, from {ds.fx.sources.map((s) => s.name.split(" — ")[0]).join(" and ")}.
+        </li>
+      </ul>
+
+      <h2>What is left out on purpose</h2>
+      <p>Some costs depend on the individual employer and are not calculated, such as experience-rated unemployment insurance and per-employer allowances. Where that applies, the role cost screen lists it under the breakdown.</p>
+
+      <h2>Release notes</h2>
+      <p>v3.0.0 — Line-by-line tax for California, New York, Texas, Washington, British Columbia and the UK; comparison across 12 locations in USD; salary brackets and role expectations.</p>
     </main>
   );
 }
