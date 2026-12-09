@@ -128,8 +128,11 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
         if (!(pts.p25 <= pts.p50 && pts.p50 <= pts.p75)) {
           throw new DataError(rel(path), `${level}: expected p25 <= p50 <= p75, got ${pts.p25}/${pts.p50}/${pts.p75}`);
         }
-        if (prev && pts.p50 < prev.p50) {
-          const msg = `${key}: ${level} p50 below ${prev.level}`;
+        if (prev && pts.p50 <= prev.p50) {
+          // Design section 7: level-monotonic means L(n+1) P50 > L(n) P50, so an
+          // equal P50 breaks the rule too. Unverified legacy bands warn; every
+          // band with a real source must satisfy it.
+          const msg = `${key}: ${level} p50 not above ${prev.level}`;
           if (band.confidence === "unverified") warnings.push(msg);
           else throw new DataError(rel(path), msg);
         }
