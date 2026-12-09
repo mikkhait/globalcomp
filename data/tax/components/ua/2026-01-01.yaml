@@ -1,0 +1,21 @@
+component: ua
+kind: ua
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "Tax Code of Ukraine art. 167.1; Law 2464-VI (ESV) art. 8; Budget Law 4695-IX arts. 8 and 32; State Tax Service (military levy)"
+  url: "https://zakon.rada.gov.ua/laws/show/2755-17/print"
+  asOf: "2026-12-08"
+  verified: true
+notes: >-
+  Resident employee, indefinite full-time contract, general regime (not Diia.City), single, no dependants, annual liability with pay spread evenly over the year. PIT 18 % of the whole pay (Tax Code art. 167.1,
+  https://zakon.rada.gov.ua/laws/show/2755-17/print; there is no progressive band in force). Military levy 5 % (State Tax Service, https://svp.tax.gov.ua/media-ark/news-ark/1006912.html; the Tax Code's
+  Section XX itself was not read directly - confirm there). Employee pays no ESV (Law 2464-VI art. 8(2)); employer ESV 22 % (art. 8(5), https://zakon.rada.gov.ua/laws/show/2464-17) of the monthly pay, minimum base =
+  the minimum wage 8,647 a month (Budget Law 4695-IX art. 8, https://zakon.rada.gov.ua/laws/show/4695-IX), maximum base 20 x the minimum wage = 172,940 (art. 32). No separate occupational-risk employer rate was found.
+  NO 2027 FILE: the 2027 State Budget Law (bill 16000) is not law on 2026-12-08 (plenary vote reported for 2026-12-10), so the 2027 minimum wage (draft 9,546) and ESV cap (draft 190,920) are unverified draft numbers;
+  2027 scenarios reuse this file with a stale notice. PIT, levy and ESV rates are in the Tax Code and ESV Law and no 2027 change was found. Not modelled: social tax benefit (PSP), Diia.City (5 % PIT, minimum ESV),
+  digital-platform rules (not employment income). No official payroll calculator exists.
+params:
+  pit: 0.18
+  militaryLevy: 0.05
+  esv: { rate: 0.22, minimumWage: 8647, capMultiple: 20 }
