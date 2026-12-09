@@ -1,0 +1,60 @@
+name: v3-ci
+
+# The v3 gate. Every pull request that touches v3/ must pass typecheck,
+# schema validation, the unit + golden suite, a data-staleness check and a
+# production build before it can be reviewed.
+#
+# Design: docs/superpowers/specs/2026-12-05-globalcomp-v3-design.md section 6.4.
+# Opened by Builder; merge is Gena's approval (2026-12-08 ruling).
+
+on:
+  pull_request:
+    paths:
+      - "v3/**"
+      - ".github/workflows/v3-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "v3/**"
+      - ".github/workflows/v3-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v3-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v3
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: v3/package-lock.json
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Validate data files against schema
+        run: npm run data:check
+
+      - name: Unit and golden tests
+        run: npm test
+
+      - name: Fail if the compiled dataset is stale
+        run: |
+          npm run data:build
+          git diff --exit-code -- v3/src/generated/dataset.json
+
+      - name: Production build
+        run: npm run build
