@@ -1,4 +1,4 @@
-kind: legacy-flat
+kind: flat-rate
 location: de
 effectiveFrom: 2000-01-01
 employee:
@@ -11,6 +11,6 @@ employer:
   otherFees: 0.025
   description: Includes social security contributions for pension, health, unemployment and nursing care (21.15% for 2026, reflecting the raised GKV Zusatzbeitrag), statutory accident insurance (1.4%), and insolvency levy and other mandatory contributions (2.5%)
 source:
-  name: legacy v2.11.0 — unverified
+  name: earlier estimate — unverified
   asOf: 2026-12-01
   verified: false

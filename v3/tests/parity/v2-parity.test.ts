@@ -1,5 +1,5 @@
 /**
- * v3 on legacy-flat rules must reproduce v2.11.0's own CalculationUtils for every
+ * v3 on flat-rate rules must reproduce v2.11.0's own CalculationUtils for every
  * location × role × level × band point — the rewrite changes math only when Plan 2 says so.
  */
 import { join } from "node:path";
@@ -20,12 +20,12 @@ const V2_KEY: Record<LocationId, string> = {
 };
 const POINTS: BandPoint[] = ["p25", "p50", "p75"];
 
-const LEGACY_LOCATIONS = LOCATION_IDS.filter((id) => !ds.locations.get(id)!.taxComponents);
+const FLAT_RATE_LOCATIONS = LOCATION_IDS.filter((id) => !ds.locations.get(id)!.taxComponents);
 
-describe("v2.11.0 parity (legacy-flat)", () => {
-  it("matches v2 net pay, employer contributions and overhead for every location still on legacy rules", () => {
+describe("v2.11.0 parity (flat-rate)", () => {
+  it("matches v2 net pay, employer contributions and overhead for every location still on flat-rate rules", () => {
     let cases = 0;
-    for (const location of LEGACY_LOCATIONS) {
+    for (const location of FLAT_RATE_LOCATIONS) {
       const key = V2_KEY[location];
       const empRates = v2.costOfLiving[key].taxRates;
       const erRates = v2.companyOverhead.countrySpecific[key];
@@ -59,7 +59,7 @@ describe("v2.11.0 parity (legacy-flat)", () => {
         }
       }
     }
-    expect(LEGACY_LOCATIONS).toEqual(["de", "es", "pl", "lt", "sk", "ua"]);
+    expect(FLAT_RATE_LOCATIONS).toEqual(["de", "es", "pl", "lt", "sk", "ua"]);
     expect(cases).toBe(450);
   });
 });

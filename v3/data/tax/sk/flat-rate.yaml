@@ -1,4 +1,4 @@
-kind: legacy-flat
+kind: flat-rate
 location: sk
 effectiveFrom: 2000-01-01
 employee:
@@ -11,6 +11,6 @@ employer:
   otherFees: 0.012
   description: Includes social and health insurance contributions (35.2%), accident insurance (0.8%), and other mandatory contributions including guarantee fund and reserve fund (1.2%)
 source:
-  name: legacy v2.11.0 — unverified
+  name: earlier estimate — unverified
   asOf: 2026-12-01
   verified: false

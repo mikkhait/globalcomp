@@ -1,4 +1,4 @@
-kind: legacy-flat
+kind: flat-rate
 location: lt
 effectiveFrom: 2000-01-01
 employee:
@@ -11,6 +11,6 @@ employer:
   otherFees: 0.012
   description: Includes employer Sodra contribution (~1.77% for 2026 — corrected Aug 2026; the employee carries the main 19.5% VSD+PSD social insurance), guarantee fund contribution (0.18%), and long-term unemployment insurance (1.2%)
 source:
-  name: legacy v2.11.0 — unverified
+  name: earlier estimate — unverified
   asOf: 2026-12-01
   verified: false

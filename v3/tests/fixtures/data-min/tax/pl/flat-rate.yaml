@@ -1,4 +1,4 @@
-kind: legacy-flat
+kind: flat-rate
 location: pl
 effectiveFrom: "2000-01-01"
 employee: { incomeTax: 0.32, socialSecurity: 0.1371, other: 0.09 }

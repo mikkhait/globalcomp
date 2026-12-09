@@ -11,14 +11,14 @@ costOfLiving:
   transport: 130
   utilities: 850
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 overhead:
   monthly: 850
   currency: USD
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 notes: Strong IT demand in Warsaw/Krakow; ranges reflect ~3% fast uplift and PLN/USD parity as of November 2025.

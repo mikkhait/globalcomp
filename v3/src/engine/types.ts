@@ -67,7 +67,7 @@ export interface RulesFor<P> {
 
 export interface Jurisdiction<P = any> {
   kind: string;
-  /** Schema for component `params`; absent for legacy location-level kinds. */
+  /** Schema for component `params`; absent for location-level kinds. */
   params?: ZodType<P>;
   employee(gross: Minor, rules: RulesFor<P>, ctx: JurisdictionContext): JurisdictionLines;
 }

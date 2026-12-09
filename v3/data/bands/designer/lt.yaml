@@ -3,7 +3,7 @@ location: lt
 currency: EUR
 confidence: unverified
 sources:
-  - name: legacy v2.11.0 — unverified
+  - name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 levels:

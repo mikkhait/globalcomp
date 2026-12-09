@@ -130,7 +130,7 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
         }
         if (prev && pts.p50 <= prev.p50) {
           // Design section 7: level-monotonic means L(n+1) P50 > L(n) P50, so an
-          // equal P50 breaks the rule too. Unverified legacy bands warn; every
+          // equal P50 breaks the rule too. Unverified bands warn; every
           // band with a real source must satisfy it.
           const msg = `${key}: ${level} p50 not above ${prev.level}`;
           if (band.confidence === "unverified") warnings.push(msg);
@@ -163,7 +163,7 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
   // Cross-file checks
   for (const [id, loc] of locations) {
     if (loc.taxComponents) {
-      if (rules.has(id)) throw new DataError(`tax/${id}/`, `location "${id}" has both taxComponents and a legacy rule set`);
+      if (rules.has(id)) throw new DataError(`tax/${id}/`, `location "${id}" has both taxComponents and a flat-rate rule set`);
       for (const c of loc.taxComponents) {
         if (!componentRules.has(c)) throw new DataError(`locations/${id}.yaml`, `unknown tax component "${c}"`);
       }

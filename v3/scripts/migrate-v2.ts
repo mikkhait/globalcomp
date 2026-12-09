@@ -12,7 +12,7 @@ import { LEVEL_IDS, type LocationId } from "../src/data/ids";
 const v2 = compensationData as any;
 const OUT = join(import.meta.dirname, "../data");
 
-const LEGACY = { name: "legacy v2.11.0 — unverified", asOf: "2026-12-01", verified: false };
+const EARLIER_ESTIMATE = { name: "earlier estimate — unverified", asOf: "2026-12-01", verified: false };
 
 interface LocationMeta {
   v2: string;
@@ -38,7 +38,7 @@ const LOCATIONS: Record<LocationId, LocationMeta> = {
 };
 
 /**
- * Locations that run real tax components (Plan 2a). They get `taxComponents` and no legacy rule set.
+ * Locations that run real tax components (Plan 2a). They get `taxComponents` and no flat-rate rule set.
  * Component rule sets live in data/tax/components/ — hand-written and sourced, never generated here.
  */
 const TAX_COMPONENTS: Partial<Record<LocationId, string[]>> = {
@@ -91,15 +91,15 @@ for (const [id, meta] of Object.entries(LOCATIONS) as [LocationId, LocationMeta]
       meal: c(col.details.meal),
       transport: c(col.details.transport),
       utilities: c(col.details.utilities),
-      source: LEGACY,
+      source: EARLIER_ESTIMATE,
     },
-    overhead: { monthly: v2.companyOverhead.fixedCosts.baseAmount, currency: "USD", source: LEGACY },
+    overhead: { monthly: v2.companyOverhead.fixedCosts.baseAmount, currency: "USD", source: EARLIER_ESTIMATE },
     ...(country.notes ? { notes: country.notes } : {}),
     ...(TAX_COMPONENTS[id] ? { taxComponents: TAX_COMPONENTS[id] } : {}),
   });
 
-  if (!TAX_COMPONENTS[id]) write(`tax/${id}/legacy.yaml`, {
-    kind: "legacy-flat",
+  if (!TAX_COMPONENTS[id]) write(`tax/${id}/flat-rate.yaml`, {
+    kind: "flat-rate",
     location: id,
     effectiveFrom: "2000-01-01",
     employee: {
@@ -113,11 +113,11 @@ for (const [id, meta] of Object.entries(LOCATIONS) as [LocationId, LocationMeta]
       otherFees: overhead.otherFees,
       ...(overhead.description ? { description: overhead.description } : {}),
     },
-    source: LEGACY,
+    source: EARLIER_ESTIMATE,
   });
 
   for (const [role, levels] of Object.entries(country.roles as Record<string, Record<string, { min: number; max: number }>>)) {
-    const sources: object[] = [LEGACY];
+    const sources: object[] = [EARLIER_ESTIMATE];
     const djinni = country.sources?.djinni;
     if (djinni) {
       sources.push({ name: "Djinni salaries (v2 reference)", url: djinni.url, asOf: "2025-11-01", verified: false, sample: djinni.window });

@@ -43,7 +43,7 @@ describe("v2 → v3 migration", () => {
     expect(checked).toBe(60);
   });
 
-  it("gives all four US states the same legacy band", () => {
+  it("gives all four US states the same earlier-estimate band", () => {
     const { location: _a, ...ca } = ds.bands.get("engineer/us-ca")!;
     const { location: _b, ...tx } = ds.bands.get("engineer/us-tx")!;
     expect(tx).toEqual(ca);
@@ -58,7 +58,7 @@ describe("v2 → v3 migration", () => {
     expect(ds.content.roles.pm!.L4!.title).toBe(v2.roleDefinitions.productManager.l4.title);
   });
 
-  it("writes legacy tax only for locations without tax components", () => {
+  it("writes flat-rate tax only for locations without tax components", () => {
     expect([...ds.rules.keys()].sort()).toEqual(["de", "es", "lt", "pl", "sk", "ua"]);
   });
 

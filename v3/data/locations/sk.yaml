@@ -11,14 +11,14 @@ costOfLiving:
   transport: 38
   utilities: 190
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 overhead:
   monthly: 850
   currency: USD
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 notes: Competitive within EU with lower living costs versus Western Europe. Fast refresh (~3%) and November 2025 FX.
