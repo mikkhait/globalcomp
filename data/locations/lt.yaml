@@ -22,3 +22,6 @@ overhead:
     asOf: 2026-12-01
     verified: false
 notes: Lithuania's IT sector continues steady growth with demand for engineers and data talent. Fast refresh applied (~3%) with November 2025 market context and updated EUR/USD.
+
+taxComponents:
+  - lt

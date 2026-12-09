@@ -1,6 +1,6 @@
 # GlobalComp
 
-A static web app that answers two questions for a role in a location: what it costs an employer to hire, and what fair pay looks like. It compares locations in USD, with itemised tax for California, New York, Texas, Washington, British Columbia, the UK, Germany and Poland, and flat-rate estimates for Spain, Lithuania, Slovakia and Ukraine.
+A static web app that answers two questions for a role in a location: what it costs an employer to hire, and what fair pay looks like. It compares locations in USD, with itemised tax for California, New York, Texas, Washington, British Columbia, the UK, Germany, Poland and Lithuania, and flat-rate estimates for Spain, Slovakia and Ukraine.
 
 Salary bands come from public data only, and the repository is public. Any number that has not been sourced is labelled `unverified` in the data.
 
