@@ -1,0 +1,60 @@
+name: v3-ci
+
+# The v3 gate. Every pull request that touches v3/ must pass typecheck,
+# schema validation, the unit + golden suite and a production build before it
+# can be reviewed. The build compiles the data itself (Vite virtual module), so
+# a data file that does not compile fails the build step too.
+#
+# Design: docs/superpowers/specs/2026-12-05-globalcomp-v3-design.md section 6.4.
+# Opened by Builder; merge is Gena's approval (2026-12-08 ruling).
+#
+# The two actions are pinned to exact commit SHAs, not version tags, so a tag
+# move cannot change what runs here. Bump the SHAs deliberately.
+
+on:
+  pull_request:
+    paths:
+      - "v3/**"
+      - ".github/workflows/v3-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "v3/**"
+      - ".github/workflows/v3-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v3-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: v3/package-lock.json
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Validate data files against schema
+        run: npm run data:check
+
+      - name: Unit and golden tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
