@@ -11,7 +11,8 @@ export interface UiState {
   bandPoint?: BandPoint;
 }
 
-const V2_COUNTRY: Record<string, LocationId> = {
+/** Links shared before locations were split by state used `?country=usa` and similar; keep them working. */
+const COUNTRY_ALIASES: Record<string, LocationId> = {
   usa: "us-ca",
   canada: "ca-bc",
   uk: "uk",
@@ -42,7 +43,7 @@ export function parseSearch(qs: string): Partial<UiState> {
   if (level && isLevel(level)) out.level = level;
   if (location && isLocation(location)) out.location = location;
   else if (country) {
-    const mapped = V2_COUNTRY[country];
+    const mapped = COUNTRY_ALIASES[country];
     if (mapped) out.location = mapped;
   }
   if (bandPoint && isPoint(bandPoint)) out.bandPoint = bandPoint;

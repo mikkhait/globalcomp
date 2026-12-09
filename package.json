@@ -1,6 +1,5 @@
 {
-  "name": "globalcomp-v3",
-  "version": "3.0.0",
+  "name": "globalcomp",
   "private": true,
   "type": "module",
   "engines": {

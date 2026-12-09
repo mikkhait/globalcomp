@@ -6,10 +6,9 @@ Salary bands come from public data only, and the repository is public. Any numbe
 
 ## Run it
 
-Requires Node 26 or newer. The app lives in `v3/`.
+Requires Node 26 or newer.
 
 ```bash
-cd v3
 npm ci
 npm run dev          # Vite dev server
 npm test             # unit, golden and data tests
@@ -27,14 +26,14 @@ docker-compose up --build
 ## Layout
 
 ```
-v3/
-├── data/            # all numbers, as YAML: bands, locations, tax, fx, content, raw extracts
-├── src/data/        # schemas (zod), loader, compiler
-├── src/engine/      # pure TypeScript: money, tax components, compute()
-├── src/ui/          # Preact app
-├── scripts/         # check-data.ts, band-build.ts
-└── tests/           # engine, golden tax cases, data rules, UI
-docs/                # design spec, plans, research
+data/        # all numbers, as YAML: bands, locations, tax, fx, content, raw extracts
+src/data/    # schemas (zod), loader, compiler
+src/engine/  # pure TypeScript: money, tax components, compute()
+src/ui/      # Preact app
+scripts/     # check-data.ts, band-build.ts
+tests/       # engine, golden tax cases, data rules, UI
+docs/        # dated design spec, plans and research from the rebuild
+.github/     # CI gate
 Dockerfile, nginx.conf, deploy.sh   # static hosting on Cloud Run
 ```
 
@@ -44,4 +43,4 @@ Every value in `data/` carries a source with a date and a `verified` flag. Salar
 
 ## Deploy
 
-`deploy.sh` builds the image and deploys it to Cloud Run (`khait-personal`, `us-west1`).
+`deploy.sh` builds the image and deploys it to Cloud Run (`khait-personal`, `us-west1`). Pull requests are gated by `.github/workflows/ci.yml`: typecheck, `data:check`, tests and the production build.

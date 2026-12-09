@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy GlobalComp (v2 static app) to Cloud Run.
+# Deploy GlobalComp (static site) to Cloud Run.
 # Always pin Homebrew Python — gcloud's bundled venv pyOpenSSL dies
 # (GEN_EMAIL / "invalid_grant" that is NOT an expired login).
 set -euo pipefail

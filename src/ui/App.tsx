@@ -9,7 +9,7 @@ import { toUsd } from "./fx";
 import { parseSearch, toSearch, type Screen, type UiState } from "./url";
 
 const ds = hydrateDataset(compiled);
-const STORE = "globalcomp-v3";
+const STORE = "globalcomp";
 
 const ROLE_LABEL: Record<RoleId, string> = {
   engineer: "Engineer",
@@ -576,7 +576,7 @@ function About() {
       <p>Some costs depend on the individual employer and are not calculated, such as experience-rated unemployment insurance and per-employer allowances. Where that applies, the role cost screen lists it under the breakdown.</p>
 
       <h2>Release notes</h2>
-      <p>v3.0.0 — Line-by-line tax for California, New York, Texas, Washington, British Columbia and the UK; comparison across 12 locations in USD; salary brackets and role expectations.</p>
+      <p>December 2026 — Line-by-line tax for California, New York, Texas, Washington, British Columbia and the UK; comparison across 12 locations in USD; salary brackets and role expectations.</p>
     </main>
   );
 }
