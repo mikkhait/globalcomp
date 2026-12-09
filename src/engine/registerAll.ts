@@ -1,5 +1,6 @@
 import { caBc } from "./jurisdictions/caBc";
 import { caFederal } from "./jurisdictions/caFederal";
+import { de } from "./jurisdictions/de";
 import { flatRate } from "./jurisdictions/flatRate";
 import { uk } from "./jurisdictions/uk";
 import { usCa } from "./jurisdictions/usCa";
@@ -18,3 +19,4 @@ registerJurisdiction(usWa);
 registerJurisdiction(caFederal);
 registerJurisdiction(caBc);
 registerJurisdiction(uk);
+registerJurisdiction(de);
