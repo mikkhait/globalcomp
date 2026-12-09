@@ -1,78 +1,47 @@
-# Global Compensation Calculator
+# GlobalComp
 
-A web-based tool for calculating and comparing compensation packages across different countries, roles, and experience levels.
+A static web app that answers two questions for a role in a location: what it costs an employer to hire, and what fair pay looks like. It compares locations in USD, with itemised tax for California, New York, Texas, Washington, British Columbia and the UK, and flat-rate estimates for Germany, Spain, Poland, Lithuania, Slovakia and Ukraine.
 
-## Features
+Salary bands come from public data only, and the repository is public. Any number that has not been sourced is labelled `unverified` in the data.
 
-- Role-based compensation data for Software Engineers, Product Managers, and Designers
-- Detailed level definitions and career progression paths
-- Cost of living comparisons across countries
-- Tax calculations and take-home pay estimates
-- Company overhead calculator
-- Purchasing power comparisons
-- Interactive charts and visualizations
+## Run it
 
-## Local Development
+Requires Node 26 or newer. The app lives in `v3/`.
 
-### Prerequisites
-
-- Docker and Docker Compose installed on your machine
-- Git for version control
-
-### Running Locally
-
-1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/GlobalComp.git
-cd GlobalComp
+cd v3
+npm ci
+npm run dev          # Vite dev server
+npm test             # unit, golden and data tests
+npm run typecheck
+npm run data:check   # validate everything under data/
+npm run build        # static site into dist/
 ```
 
-2. Start the development server using Docker Compose:
+Or build the production image and serve it on http://localhost:8080:
+
 ```bash
-docker-compose up -d
+docker-compose up --build
 ```
 
-3. Access the application:
-- Open your browser and navigate to `http://localhost:8080`
-- The application will automatically reload when you make changes to the source files
-
-4. Stop the development server:
-```bash
-docker-compose down
-```
-
-### Project Structure
+## Layout
 
 ```
-GlobalComp/
-├── app.js                 # Main application entry point
-├── data.js               # Compensation and configuration data
-├── index.html            # Main HTML file
-├── styles.css            # Global styles
-├── js/                   # JavaScript modules
-│   ├── models/          # Core business logic
-│   ├── charts/          # Chart configurations
-│   └── utils/           # Utility functions
-├── docker-compose.yml    # Docker Compose configuration
-├── nginx.conf           # Nginx server configuration
-└── README.md            # Project documentation
+v3/
+├── data/            # all numbers, as YAML: bands, locations, tax, fx, content, raw extracts
+├── src/data/        # schemas (zod), loader, compiler
+├── src/engine/      # pure TypeScript: money, tax components, compute()
+├── src/ui/          # Preact app
+├── scripts/         # check-data.ts, band-build.ts
+└── tests/           # engine, golden tax cases, data rules, UI
+docs/                # design spec, plans, research
+Dockerfile, nginx.conf, deploy.sh   # static hosting on Cloud Run
 ```
 
-### Development Notes
+## Data
 
-- The application uses ES6 modules, served through Nginx
-- All source files are mounted in the Docker container, enabling hot reloading
-- Changes to any source files will be immediately reflected in the browser
-- The Nginx server runs on port 8080 to avoid conflicts with other local services
+Every value in `data/` carries a source with a date and a `verified` flag. Salary bands are built from raw public extracts under `data/raw/extracts/` by `npx tsx scripts/band-build.ts` (`--check` validates without writing). The data tests enforce P25 ≤ P50 ≤ P75, a dated source on every band, level-monotonic P50 (two known UK exceptions are registered in `tests/data/bands.test.ts`), and that anything unverified says so in its source name.
 
-## Contributing
+## Deploy
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+`deploy.sh` builds the image and deploys it to Cloud Run (`khait-personal`, `us-west1`).

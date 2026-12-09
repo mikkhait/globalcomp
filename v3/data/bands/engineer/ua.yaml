@@ -6,7 +6,7 @@ sources:
   - name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
-  - name: Djinni salaries (v2 reference)
+  - name: Djinni salaries (earlier reference) — unverified
     url: https://djinni.co/salaries/
     asOf: 2025-11-01
     verified: false

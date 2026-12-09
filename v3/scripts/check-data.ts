@@ -1,11 +1,10 @@
 /**
- * Validate v3/data and compile it to src/generated/dataset.json.
- *   tsx scripts/compile-data.ts            # validate + write
- *   tsx scripts/compile-data.ts --check    # validate only
- *   --dir <path>                           # alternate data directory
+ * Validate the data directory: schemas, cross-file rules, band rules and tax
+ * component parameters. The app compiles the same data at build time.
+ *   tsx scripts/check-data.ts
+ *   --dir <path>      alternate data directory
  * Exits 1 on any DataError; warnings go to stderr as `warning: ...`.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { checkComponentParams, compileData } from "../src/data/compile";
@@ -14,7 +13,7 @@ import { getJurisdiction, registeredKinds } from "../src/engine/registry";
 import { DataError } from "../src/data/load";
 
 const ROOT = join(import.meta.dirname, "..");
-const { values } = parseArgs({ options: { check: { type: "boolean" }, dir: { type: "string" } } });
+const { values } = parseArgs({ options: { dir: { type: "string" } } });
 const dir = values.dir ?? join(ROOT, "data");
 
 try {
@@ -27,14 +26,7 @@ try {
     for (const e of paramErrors) console.error(`data error: ${e}`);
     process.exit(1);
   }
-  if (values.check) {
-    console.log(`data OK: ${Object.keys(compiled.locations).length} locations, ${Object.keys(compiled.bands).length} bands, FX ${compiled.fx.month}`);
-  } else {
-    const out = join(ROOT, "src/generated/dataset.json");
-    mkdirSync(join(ROOT, "src/generated"), { recursive: true });
-    writeFileSync(out, JSON.stringify(compiled));
-    console.log(`wrote ${out}`);
-  }
+  console.log(`data OK: ${Object.keys(compiled.locations).length} locations, ${Object.keys(compiled.bands).length} bands, FX ${compiled.fx.month}`);
 } catch (e) {
   if (e instanceof DataError) {
     console.error(`data error: ${e.message}`);
