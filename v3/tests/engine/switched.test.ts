@@ -1,4 +1,4 @@
-/** Plan 2a Task 12: six locations run real tax components; none touches legacy-flat. */
+/** Plan 2a Task 12: six locations run real tax components; none touches flat-rate. */
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compute, loadDataset } from "../../src/engine/index";
@@ -16,12 +16,12 @@ const CHAINS: Record<string, string[]> = {
 
 describe("switched locations", () => {
   for (const [location, chain] of Object.entries(CHAINS)) {
-    it(`${location} runs ${chain.join(" + ")} with no legacy-flat rules`, () => {
+    it(`${location} runs ${chain.join(" + ")} with no flat-rate rules`, () => {
       expect(ds.locations.get(location as any)!.taxComponents).toEqual(chain);
       expect(ds.rules.has(location as any)).toBe(false);
       const r = compute({ location: location as any, role: "engineer", level: "L4", model: "employee", date: "2026-12-05" }, ds);
       expect(r.rulesUsed.map((u) => u.component)).toEqual(chain);
-      expect(r.rulesUsed.some((u) => u.kind === "legacy-flat")).toBe(false);
+      expect(r.rulesUsed.some((u) => u.kind === "flat-rate")).toBe(false);
       expect(r.employee.net).toBeLessThan(r.gross);
       expect(r.employer.totalCost).toBeGreaterThan(r.gross);
     });

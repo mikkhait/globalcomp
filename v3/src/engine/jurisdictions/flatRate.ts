@@ -1,18 +1,18 @@
 /**
- * v2.11.0's flat-rate model, reproduced exactly (js/utils/calculationUtils.js):
- * every deduction is gross × rate, total employee deductions capped at 95%.
- * Every location starts here; Plan 2 replaces each with real rules.
+ * Flat-rate model: every deduction is gross × rate, and total employee
+ * deductions are capped at 95%. Used by the locations that have no itemised
+ * tax components (see `taxComponents` in the location files).
  */
-import type { LegacyFlatRules } from "../../data/schema";
+import type { FlatRateRules } from "../../data/schema";
 import { mulRate, type Minor } from "../money";
 import type { Jurisdiction, Line } from "../types";
 
 const MAX_EMPLOYEE_RATE = 0.95;
 
-export const legacyFlat: Jurisdiction = {
-  kind: "legacy-flat",
+export const flatRate: Jurisdiction = {
+  kind: "flat-rate",
   employee(gross: Minor, rules: any) {
-    const r = rules as LegacyFlatRules;
+    const r = rules as FlatRateRules;
     const { incomeTax, socialSecurity, other } = r.employee;
     const total = incomeTax + socialSecurity + other;
     const scale = total > MAX_EMPLOYEE_RATE ? MAX_EMPLOYEE_RATE / total : 1;

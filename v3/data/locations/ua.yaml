@@ -11,14 +11,14 @@ costOfLiving:
   transport: 1126
   utilities: 6757
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 overhead:
   monthly: 850
   currency: USD
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 notes: Currency converted to USD for Ukraine using November 2025 FX. Ranges reflect fast refresh (~3%) with Djinni 30-day market thresholds as reference.

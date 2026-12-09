@@ -1,4 +1,4 @@
-kind: legacy-flat
+kind: flat-rate
 location: es
 effectiveFrom: 2000-01-01
 employee:
@@ -11,6 +11,6 @@ employer:
   otherFees: 0.032
   description: Includes Social Security contributions (30.65% for 2026, incl. MEI 0.75%), work accident insurance (1.6%), and other mandatory contributions such as unemployment and professional training funds (3.2%)
 source:
-  name: legacy v2.11.0 — unverified
+  name: earlier estimate — unverified
   asOf: 2026-12-01
   verified: false

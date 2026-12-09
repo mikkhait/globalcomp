@@ -11,14 +11,14 @@ costOfLiving:
   transport: 88
   utilities: 275
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 overhead:
   monthly: 850
   currency: USD
   source:
-    name: legacy v2.11.0 — unverified
+    name: earlier estimate — unverified
     asOf: 2026-12-01
     verified: false
 notes: Some employers include 13th month pay; Berlin/Munich trend higher. Fast refresh (~3%) and November 2025 exchange rates applied.

@@ -1,4 +1,4 @@
-kind: legacy-flat
+kind: flat-rate
 location: pl
 effectiveFrom: 2000-01-01
 employee:
@@ -11,6 +11,6 @@ employer:
   otherFees: 0.028
   description: Includes ZUS contributions for pension, disability and sickness (19.7%), accident insurance (1.67%), Labour Fund (2.45%), and Employee Guaranteed Benefits Fund (0.1%)
 source:
-  name: legacy v2.11.0 — unverified
+  name: earlier estimate — unverified
   asOf: 2026-12-01
   verified: false

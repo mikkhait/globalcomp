@@ -5,11 +5,11 @@
  *   - every band has at least one source, and every source carries a date
  *
  * The level-monotonic rule is checked against a registered list of known
- * legacy violations instead of being skipped. The test compares the actual
+ * violations instead of being skipped. The test compares the actual
  * violation set with that list, so a NEW violation fails the build, and a
  * violation that has been fixed has to be removed from the list.
  *
- * The two registered bands are legacy v2.11.0 numbers (confidence
+ * The two registered bands are earlier-estimate numbers (confidence
  * "unverified") that predate this rule. Re-sourcing them is plan 3, fair-pay
  * bands from public data. Changing the numbers themselves is a product call,
  * not a builder call, so this change does not touch them.
@@ -21,7 +21,7 @@ import { loadDataset } from "../../src/data/load";
 
 const ds = loadDataset(join(import.meta.dirname, "../../data"));
 
-/** Legacy bands whose L5 p50 sits below L4. Expected to shrink in plan 3. */
+/** Unverified bands whose L5 p50 sits below L4. Expected to shrink in plan 3. */
 const KNOWN_LEVEL_MONOTONIC_DEFECTS = ["dataEngineer/uk:L4->L5", "designer/uk:L4->L5"];
 
 /** Adjacent levels, in order. */
@@ -92,11 +92,11 @@ describe("band rules", () => {
     expect(bad).toEqual([]);
   });
 
-  it("is level-monotonic in P50, except for the registered legacy defects", () => {
+  it("is level-monotonic in P50, except for the registered defects", () => {
     expect(levelMonotonicViolations()).toEqual(KNOWN_LEVEL_MONOTONIC_DEFECTS);
   });
 
-  it("reports the same legacy defects through the loader's warnings", () => {
+  it("reports the same defects through the loader's warnings", () => {
     // The loader warns for unverified bands and fails for bands that carry a
     // real source. Both must name exactly the registered defects.
     expect([...ds.warnings].sort()).toEqual([

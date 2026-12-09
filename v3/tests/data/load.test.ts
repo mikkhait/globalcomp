@@ -75,7 +75,7 @@ describe("loadDataset", () => {
 
   it("rejects two rule sets for one location with the same effectiveFrom", () => {
     const dir = fixtureWith();
-    cpSync(join(dir, "tax/pl/legacy.yaml"), join(dir, "tax/pl/legacy-copy.yaml"));
+    cpSync(join(dir, "tax/pl/flat-rate.yaml"), join(dir, "tax/pl/flat-rate-copy.yaml"));
     expect(() => loadDataset(dir, partial)).toThrow(/effectiveFrom/);
   });
 

@@ -1,4 +1,4 @@
-kind: legacy-flat
+kind: flat-rate
 location: ua
 effectiveFrom: 2000-01-01
 employee:
@@ -11,6 +11,6 @@ employer:
   otherFees: 0.015
   description: Includes Unified Social Contribution (22%), occupational risk insurance (1.2%), military levy (5% since Dec 2024) and other mandatory contributions
 source:
-  name: legacy v2.11.0 — unverified
+  name: earlier estimate — unverified
   asOf: 2026-12-01
   verified: false

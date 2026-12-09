@@ -12,10 +12,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 8080 --host",
-    "migrate": "tsx scripts/migrate-v2.ts",
-    "data:check": "tsx scripts/compile-data.ts --check",
-    "data:build": "tsx scripts/compile-data.ts",
-    "report:v2-diff": "tsx scripts/v2-diff-report.ts"
+    "data:check": "tsx scripts/check-data.ts"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

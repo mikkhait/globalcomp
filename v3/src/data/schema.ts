@@ -35,14 +35,14 @@ export const LocationSchema = z.object({
   }),
   overhead: z.object({ monthly: Amount, currency: Currency, source: SourceSchema }),
   notes: z.string().optional(),
-  /** Tax components run in order (e.g. ["us-federal", "us-ca"]). Absent = legacy rule set in tax/<loc>/. */
+  /** Tax components run in order (e.g. ["us-federal", "us-ca"]). Absent = flat-rate rule set in tax/<loc>/. */
   taxComponents: z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1).optional(),
 });
 
 const DatedFields = { effectiveFrom: IsoDate, effectiveTo: IsoDate.optional() };
 
-export const LegacyFlatRulesSchema = z.object({
-  kind: z.literal("legacy-flat"),
+export const FlatRateRulesSchema = z.object({
+  kind: z.literal("flat-rate"),
   location: z.enum(LOCATION_IDS),
   ...DatedFields,
   employee: z.object({ incomeTax: Rate, socialSecurity: Rate, other: Rate }),
@@ -50,8 +50,8 @@ export const LegacyFlatRulesSchema = z.object({
   source: SourceSchema,
 });
 
-/** Legacy, location-level rule sets (tax/<loc>/*.yaml). */
-export const TaxRuleSetSchema = z.discriminatedUnion("kind", [LegacyFlatRulesSchema]);
+/** Location-level rule sets (tax/<loc>/*.yaml). */
+export const TaxRuleSetSchema = z.discriminatedUnion("kind", [FlatRateRulesSchema]);
 
 /**
  * Component rule sets (tax/components/<component>/<effectiveFrom>.yaml).
@@ -92,7 +92,7 @@ export const RolesContentSchema = z.record(z.string(), z.record(z.string(), Titl
 
 export type Source = z.infer<typeof SourceSchema>;
 export type Location = z.infer<typeof LocationSchema>;
-export type LegacyFlatRules = z.infer<typeof LegacyFlatRulesSchema>;
+export type FlatRateRules = z.infer<typeof FlatRateRulesSchema>;
 export type TaxRuleSet = z.infer<typeof TaxRuleSetSchema>;
 export type ComponentRuleSet = z.infer<typeof ComponentRuleSetSchema>;
 export type BandSet = z.infer<typeof BandSetSchema>;
