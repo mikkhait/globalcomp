@@ -10,11 +10,11 @@ const base: UiState = {
 };
 
 describe("parseSearch", () => {
-  it("maps v2 country=usa to us-ca", () => {
+  it("maps the old country=usa link to us-ca", () => {
     expect(parseSearch("?role=engineer&level=L4&country=usa").location).toBe("us-ca");
   });
 
-  it("maps v2 country=canada to ca-bc", () => {
+  it("maps the old country=canada link to ca-bc", () => {
     expect(parseSearch("?country=canada").location).toBe("ca-bc");
   });
 

@@ -12,6 +12,6 @@ A static site: data in YAML, a pure TypeScript engine, a Preact UI. Read `README
 
 ## Working
 
-- Run `npm run typecheck`, `npm run data:check` and `npm test` and `npm run build` from `v3/` before opening a pull request.
+- Run `npm run typecheck`, `npm run data:check` and `npm test` and `npm run build` before opening a pull request; CI runs the same four.
 - New tax behaviour needs a golden test in `tests/golden/` with the source of the expected number in a comment.
 - Add a tax jurisdiction by registering it in `src/engine/registerAll.ts` and adding dated component files under `data/tax/components/`.

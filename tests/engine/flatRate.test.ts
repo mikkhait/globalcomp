@@ -17,7 +17,7 @@ const rules = (employee: FlatRateRules["employee"]): FlatRateRules => ({
 });
 
 describe("flatRate", () => {
-  it("emits one line per v2 rate with the rule set's source", () => {
+  it("emits one line per rate with the rule set's source", () => {
     const lines = flatRate.employee(toMinor(100000), rules({ incomeTax: 0.2, socialSecurity: 0.1, other: 0.05 }) as any, ctx);
     expect(lines.incomeTax.map((l) => [l.id, l.amount])).toEqual([["incomeTax", toMinor(20000)]]);
     expect(lines.social.map((l) => [l.id, l.amount])).toEqual([
@@ -32,7 +32,7 @@ describe("flatRate", () => {
     expect(lines.employer[0]!.source).toBe(source);
   });
 
-  it("caps total employee deductions at 95% like v2", () => {
+  it("caps total employee deductions at 95%", () => {
     const gross = toMinor(100000);
     const lines = flatRate.employee(gross, rules({ incomeTax: 0.6, socialSecurity: 0.4, other: 0.2 }) as any, ctx);
     const deducted = addMinor(...lines.incomeTax.map((l) => l.amount), ...lines.social.map((l) => l.amount));
