@@ -45,7 +45,7 @@ describe("loadDataset", () => {
       file: "bands/engineer/pl.yaml",
       change: (d) => ({ ...d, levels: { ...d.levels, L5: { p25: 40000, p50: 44000, p75: 48000 } } }),
     });
-    expect(() => loadDataset(dir, partial)).toThrow(/L5 p50 below L4/);
+    expect(() => loadDataset(dir, partial)).toThrow(/L5 p50 not above L4/);
   });
 
   it("only warns about the same inversion in an unverified band", () => {
@@ -53,7 +53,7 @@ describe("loadDataset", () => {
       file: "bands/engineer/pl.yaml",
       change: (d) => ({ ...d, confidence: "unverified", levels: { ...d.levels, L5: { p25: 40000, p50: 44000, p75: 48000 } } }),
     });
-    expect(loadDataset(dir, partial).warnings).toEqual(["engineer/pl: L5 p50 below L4"]);
+    expect(loadDataset(dir, partial).warnings).toEqual(["engineer/pl: L5 p50 not above L4"]);
   });
 
   it("rejects a band with p25 above p50", () => {

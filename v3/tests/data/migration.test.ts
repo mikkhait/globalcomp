@@ -21,7 +21,7 @@ const V2_TO_V3: Record<string, LocationId[]> = {
 
 describe("v2 → v3 migration", () => {
   it("loads completely, with exactly the two known UK level inversions as warnings", () => {
-    expect([...ds.warnings].sort()).toEqual(["dataEngineer/uk: L5 p50 below L4", "designer/uk: L5 p50 below L4"]);
+    expect([...ds.warnings].sort()).toEqual(["dataEngineer/uk: L5 p50 not above L4", "designer/uk: L5 p50 not above L4"]);
   });
 
   it("carries every v2 band across unchanged (p25 = min, p75 = max)", () => {
