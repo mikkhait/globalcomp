@@ -8,7 +8,7 @@ import { compileData } from "../../src/data/compile";
 const ROOT = join(import.meta.dirname, "../..");
 const DATA = join(ROOT, "data");
 const TSX = join(ROOT, "node_modules/.bin/tsx");
-const CLI = join(ROOT, "scripts/compile-data.ts");
+const CLI = join(ROOT, "scripts/check-data.ts");
 
 describe("compileData", () => {
   it("produces a JSON-serialisable dataset that round-trips unchanged", () => {
@@ -21,18 +21,18 @@ describe("compileData", () => {
   });
 });
 
-describe("compile-data CLI", () => {
-  it("--check passes on the migrated data and prints the two known warnings", () => {
-    const r = spawnSync(TSX, [CLI, "--check"], { encoding: "utf8" });
+describe("check-data CLI", () => {
+  it("passes on the shipped data and prints the two known warnings", () => {
+    const r = spawnSync(TSX, [CLI], { encoding: "utf8" });
     expect(r.status).toBe(0);
     expect(r.stderr.match(/^warning:/gm)).toHaveLength(2);
   });
 
-  it("--check exits 1 and names the missing band", () => {
+  it("exits 1 and names the missing band", () => {
     const dir = mkdtempSync(join(tmpdir(), "gc-compile-"));
     cpSync(DATA, dir, { recursive: true });
     rmSync(join(dir, "bands/designer/lt.yaml"));
-    const r = spawnSync(TSX, [CLI, "--check", "--dir", dir], { encoding: "utf8" });
+    const r = spawnSync(TSX, [CLI, "--dir", dir], { encoding: "utf8" });
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("designer/lt");
   });

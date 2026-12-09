@@ -1,43 +1,17 @@
-# Global Compensation Calculator - Architectural Patterns (Agents)
+# GlobalComp — notes for agents
 
-This document outlines the architectural patterns and design principles ("Agents") used in the Global Compensation Calculator project.
+A static site: data in YAML, a pure TypeScript engine, a Preact UI. Read `README.md` for layout and commands.
 
-## 1. Core Architectural Pattern: Reactive Agent-Based Architecture
-The application has been modernized to a reactive architecture where state management is decoupled from UI rendering and event handling.
+## Rules that are easy to break
 
-### Key Components (Agents):
-- **State Agent (`StateManager`)**: A reactive state container that implements the Observer pattern. It acts as the single source of truth for the application's data.
-- **UI Orchestrator (`UIManager`)**: Responsible for all DOM manipulations, chart rendering, and visual feedback. It subscribes to the State Agent and reacts to changes.
-- **Interaction Agent (`EventManager`)**: Handles all user inputs and external triggers, translating them into state updates.
-- **Utility Agents (`CalculationUtils`, `FormatUtils`)**: Stateless providers of specialized logic.
-- **Visualization Agents (`SalaryChart`, `CostOfLivingChart`, etc.)**: Factory-style classes for complex visual output.
-- **Data Agent (`data.js`)**: Centralized repository of market data.
+- **Unverified stays labelled.** A source with `verified: false` must say `unverified` in its `name` (`tests/data/dataset.test.ts` enforces it). Never remove the label to make a number look settled.
+- **Data is public.** Bands come from public data only; no private figures, no secrets, no personal records in the repo.
+- **Product calls are not code calls.** What "fair pay" means, how bonus and overhead are treated, and what a published number is allowed to claim are decided by the owner, not in a pull request.
+- **Do not edit a band to make a test pass.** Band rules live in `tests/data/bands.test.ts`; known exceptions are registered there, and fixing one means re-sourcing it.
+- **Money is integer minor units** in the engine (`src/engine/money.ts`); convert only at the edges.
 
-## 2. Design Patterns & Best Practices
+## Working
 
-### Observer Pattern (Reactive State)
-The `StateManager` allows any component to subscribe to changes. This eliminates direct coupling between inputs and outputs, making the system easier to extend.
-
-### Factory Pattern
-Visualization components use a static `create()` factory method, encapsulating Chart.js initialization logic.
-
-### Data-Driven UI
-The `UIManager` uses `data-ui-component` attributes to select and update DOM elements, decoupling the JavaScript from the specific HTML structure.
-
-### Command Pattern (Implicit)
-User actions in the `EventManager` are treated as state update commands, ensuring a predictable flow of data (Input -> State Change -> UI Update).
-
-### Resource Lifecycle Management
-Strict "Destroy-before-Create" lifecycle for charts prevents memory leaks and ensures clean UI transitions.
-
-### Modern JavaScript (ES6+)
-- **Classes & Modules**: Full use of ES6 classes and modules for organization.
-- **Async/Await**: Used for orchestration and initialization.
-- **Intl API**: Standardized internationalization for numbers and currencies.
-- **Destructuring & Spread**: Clean state management and property handling.
-
-## 3. Future Modernization Roadmap (Active Transitions)
-- **Reactive State Management**: Transitioning from direct DOM-to-logic mapping to a centralized, reactive state container.
-- **Component-Based UI**: Further decomposing the main orchestrator into specialized UI managers (e.g., `UIManager`, `FormManager`).
-- **Enhanced Type Safety**: Implementing more rigorous runtime checks and JSDoc annotations to simulate static typing benefits.
-- **Optimized Rendering**: Introducing selective updates to minimize DOM churn and unnecessary chart redraws.
+- Run `npm run typecheck`, `npm run data:check` and `npm test` and `npm run build` from `v3/` before opening a pull request.
+- New tax behaviour needs a golden test in `tests/golden/` with the source of the expected number in a comment.
+- Add a tax jurisdiction by registering it in `src/engine/registerAll.ts` and adding dated component files under `data/tax/components/`.
