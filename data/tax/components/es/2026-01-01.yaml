@@ -1,0 +1,59 @@
+component: es
+kind: es
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "Ley 35/2006 (IRPF); Orden PJC/297/2026 and RDL 3/2026, RDL 5/2026 (Seguridad Social 2026); Comunidad de Madrid DL 1/2010 as amended by Ley 13/2023 (BOE)"
+  url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764"
+  asOf: "2026-12-08"
+  verified: true
+notes: >-
+  PRODUCT DECISION PENDING: which autonomous community "Spain" means. This file uses the Comunidad de Madrid scale as a labelled default (line label says "Madrid"); the Cataluña scale is in
+  tests/golden/es.test.ts and swapping it is a data-only change (region block below). Resident employee, indefinite full-time contract, general regime, CNAE 62, single, no children, under 65,
+  annual liability, pay spread evenly over the year. All numbers read from BOE texts on 2026-12-08. State scale (art. 63.1 LIRPF), personal minimum 5,550 (art. 57), other expenses 2,000 (art. 19.2.f),
+  art. 20 reduction (7,302 to 14,852; minus 1.75 per euro to 17,673.52 where it is 2,364.34; minus 1.14 per euro to zero at 19,747.5; tested on pay minus social security, before the 2,000):
+  https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764. DA 61 low-income deduction 2026 (RDL 5/2026 art. 28, https://www.boe.es/buscar/act.php?id=BOE-A-2026-3810): 590.89 up to 17,094 gross,
+  falling 0.2 per euro to zero at 20,048.45; subtracted from the total quota, capped at it. Madrid scale and minimum 5,956.65: https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068.
+  Social security (Orden PJC/297/2026 arts. 16, 17, 33: https://www.boe.es/buscar/act.php?id=BOE-A-2026-7296): employee common contingencies 4.70, unemployment 1.55, training 0.10, MEI 0.15 %;
+  employer 23.60, 5.50, 0.60, 0.75 %, FOGASA 0.20 %, accident 1.50 % (RDL 3/2026 DA 61 LGSS tariff, CNAE 62; a company that has not reported its CNAE-2025 code pays the highest mapped rate, DT 45a - not modelled).
+  Maximum base 5,101.20 a month (RDL 3/2026 art. 3: https://www.boe.es/buscar/act.php?id=BOE-A-2026-2548). Solidarity contribution above it (Orden art. 17.1): 1.15 / 1.25 / 1.46 % on the parts up to 1.10 x
+  (5,611.32), up to 1.50 x (7,651.80) and above, split 0.19/0.96, 0.21/1.04, 0.24/1.22 (employee/employer). Contributions are computed on the year (12 equal months), rounded to the cent per line.
+  NO 2027 FILE: the 2027 contribution order, maximum base and AT/EP tariff are not published (the 2027 MEI 1.00 % and solidarity tranches are in the LGSS, DT 42 and 43, but the rest is not), so 2027
+  scenarios reuse this file and show a "stale" notice. Not modelled: regional credits, minimum-base floor of the cotization group (binds only below about 23,900 a year), pension plans, benefits in kind.
+params:
+  tax:
+    stateScale:
+      - { from: 0, fee: 0, rate: 0.095 }
+      - { from: 12450, fee: 1182.75, rate: 0.12 }
+      - { from: 20200, fee: 2112.75, rate: 0.15 }
+      - { from: 35200, fee: 4362.75, rate: 0.185 }
+      - { from: 60000, fee: 8950.75, rate: 0.225 }
+      - { from: 300000, fee: 62950.75, rate: 0.245 }
+    stateMinimum: 5550
+    otherExpenses: 2000
+    workReduction: { max: 7302, edge1: 14852, slope1: 1.75, edge2: 17673.52, atEdge2: 2364.34, slope2: 1.14, edge3: 19747.5 }
+    lowIncomeDeduction: { amount: 590.89, upTo: 17094, phaseOutRate: 0.2, until: 20048.45 }
+  region:
+    name: Madrid
+    minimum: 5956.65
+    scale:
+      - { from: 0, fee: 0, rate: 0.085 }
+      - { from: 13362.22, fee: 1135.79, rate: 0.107 }
+      - { from: 19004.63, fee: 1739.53, rate: 0.128 }
+      - { from: 35425.68, fee: 3841.42, rate: 0.174 }
+      - { from: 57320.40, fee: 7651.10, rate: 0.205 }
+  contributions:
+    maxMonthlyBase: 5101.20
+    commonContingencies: { employee: 0.047, employer: 0.236 }
+    unemployment: { employee: 0.0155, employer: 0.055 }
+    training: { employee: 0.001, employer: 0.006 }
+    mei: { employee: 0.0015, employer: 0.0075 }
+    fogasa: 0.002
+    accident: 0.015
+    solidarity:
+      edge1: 5611.32
+      edge2: 7651.80
+      tranches:
+        - { employee: 0.0019, employer: 0.0096 }
+        - { employee: 0.0021, employer: 0.0104 }
+        - { employee: 0.0024, employer: 0.0122 }

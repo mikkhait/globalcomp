@@ -1,4 +1,4 @@
-/** Locations on real tax components (Plan 2a: US/CA-BC/UK; then DE, PL, LT, SK): none touches flat-rate. */
+/** Locations on real tax components (Plan 2a: US/CA-BC/UK; then DE, PL, LT, SK, ES): none touches flat-rate. */
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { compute, loadDataset } from "../../src/engine/index";
@@ -16,6 +16,7 @@ const CHAINS: Record<string, string[]> = {
   pl: ["pl"],
   lt: ["lt"],
   sk: ["sk"],
+  es: ["es"],
 };
 
 describe("switched locations", () => {
