@@ -1,0 +1,25 @@
+component: ua-fop
+kind: ua-fop
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "State Tax Service of Ukraine: FOP single-tax group 3 in 2026 (5%, ESV 1,902.34 UAH/month, military levy 1%, revenue limit 10,091,049 UAH)"
+  url: "https://kyivobl.tax.gov.ua/media-ark/news-ark/965745.html"
+  asOf: "2026-12-08"
+  verified: true
+notes: >-
+  FOP group 3, single-tax payer without VAT: single tax 5% of revenue (3% only for VAT payers - not modelled), military
+  levy 1% of revenue (Tax Code section XX, subsection 10, para 16-1), ESV for yourself at the minimum: 22% x minimum
+  wage 8,647 UAH (State Budget Law 2026, art. 8) = 1,902.34 UAH a month. The right to skip ESV during martial law is
+  suspended for 2026 by the budget law, so the minimum is due every month. Annual revenue limit 1,167 x 8,647 =
+  10,091,049 UAH; above it group 3 is not available (the engine refuses). 2027 minimum wage is not entered yet;
+  results dated 2027 or later are marked stale until a 2027 file is added.
+params:
+  singleTax:
+    rate: 0.05
+    annualRevenueLimit: 10091049
+  militaryLevy:
+    rate: 0.01
+  esv:
+    minimumWage: 8647
+    rate: 0.22

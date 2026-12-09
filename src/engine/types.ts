@@ -1,5 +1,5 @@
 import type { ZodType } from "zod";
-import type { LevelId, LocationId, RoleId } from "../data/ids";
+import type { LevelId, LocationId, ModelId, RoleId } from "../data/ids";
 import type { BandSet, Source } from "../data/schema";
 import type { Minor } from "./money";
 
@@ -10,7 +10,11 @@ export interface Scenario {
   location: LocationId;
   role: RoleId;
   level: LevelId;
-  model: "employee";
+  /**
+   * "employee": statutory payroll. "b2b" (Poland) and "fop" (Ukraine): a contractor invoicing the company; the
+   * invoice is the company's whole cost and the take-home is the contractor's after their own taxes.
+   */
+  model: ModelId;
   /** Default "p50". Ignored when `gross` is set. */
   bandPoint?: BandPoint;
   /** Custom base pay, major units, in the BAND currency. */
@@ -73,6 +77,7 @@ export interface Jurisdiction<P = any> {
 }
 
 export interface Result {
+  model: ModelId;
   /** Location currency; every Minor below is in it. */
   currency: string;
   gross: Minor;
@@ -99,6 +104,7 @@ export type ScenarioErrorCode =
   | "BAD_BAND_POINT"
   | "BAD_EMPLOYER_SIZE"
   | "UNSUPPORTED_MODEL"
+  | "MODEL_NOT_APPLICABLE"
   | "NO_RULES"
   | "NO_JURISDICTION"
   | "BAD_RULES";

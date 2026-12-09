@@ -170,6 +170,11 @@ export function loadDataset(dir: string, opts: LoadOptions = {}): Dataset {
     } else if (!rules.has(id)) {
       throw new DataError(`tax/${id}/`, `location "${id}" has no tax rule set`);
     }
+    for (const [model, spec] of Object.entries(loc.models ?? {})) {
+      for (const c of spec.taxComponents) {
+        if (!componentRules.has(c)) throw new DataError(`locations/${id}.yaml`, `model "${model}" uses unknown tax component "${c}"`);
+      }
+    }
   }
   if (requireComplete) {
     for (const id of LOCATION_IDS) {

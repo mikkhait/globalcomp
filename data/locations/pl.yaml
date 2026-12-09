@@ -22,3 +22,6 @@ overhead:
     asOf: 2026-12-01
     verified: false
 notes: Strong IT demand in Warsaw/Krakow; ranges reflect ~3% fast uplift and PLN/USD parity as of November 2025.
+models:
+  b2b:
+    taxComponents: [pl-b2b]

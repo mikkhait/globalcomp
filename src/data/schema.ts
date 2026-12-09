@@ -3,7 +3,7 @@
  */
 import { z } from "zod";
 import { isIsoDate } from "../engine/effective";
-import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS } from "./ids";
+import { CONTRACTOR_MODEL_IDS, LEVEL_IDS, LOCATION_IDS, ROLE_IDS } from "./ids";
 
 const IsoDate = z.string().refine(isIsoDate, { message: "expected a real YYYY-MM-DD date" });
 const Currency = z.string().regex(/^[A-Z]{3}$/, "expected an ISO-4217 code");
@@ -37,6 +37,13 @@ export const LocationSchema = z.object({
   notes: z.string().optional(),
   /** Tax components run in order (e.g. ["us-federal", "us-ca"]). Absent = flat-rate rule set in tax/<loc>/. */
   taxComponents: z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1).optional(),
+  /**
+   * Contractor employment models available here (b2b, fop), each with its own tax component chain. The invoice
+   * is the company's whole cost; the chain computes the contractor's own taxes and contributions.
+   */
+  models: z
+    .partialRecord(z.enum(CONTRACTOR_MODEL_IDS), z.object({ taxComponents: z.array(z.string().regex(/^[a-z0-9-]+$/)).min(1) }))
+    .optional(),
 });
 
 const DatedFields = { effectiveFrom: IsoDate, effectiveTo: IsoDate.optional() };

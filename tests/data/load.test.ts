@@ -29,6 +29,16 @@ describe("loadDataset", () => {
     expect(ds.rules.get("pl")).toHaveLength(1);
   });
 
+  it("rejects a contractor model that points at a tax component nobody defined", () => {
+    const dir = fixtureWith({ file: "locations/pl.yaml", change: (d) => ({ ...d, models: { b2b: { taxComponents: ["no-such-component"] } } }) });
+    expect(() => loadDataset(dir, partial)).toThrow(/model "b2b" uses unknown tax component "no-such-component"/);
+  });
+
+  it("rejects a model id the engine does not know", () => {
+    const dir = fixtureWith({ file: "locations/pl.yaml", change: (d) => ({ ...d, models: { freelancer: { taxComponents: ["x"] } } }) });
+    expect(() => loadDataset(dir, partial)).toThrow(DataError);
+  });
+
   it("requires every location by default", () => {
     expect(() => loadDataset(FIXTURE)).toThrow(DataError);
     expect(() => loadDataset(FIXTURE)).toThrow(/us-ca/);
