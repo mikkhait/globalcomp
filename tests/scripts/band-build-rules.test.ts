@@ -17,6 +17,7 @@ import {
   checkDrift,
   describeChange,
   loadExtracts,
+  loadPercentileExtracts,
   renderBand,
   setBandsDirOverride,
   setRawDirOverride,
@@ -87,6 +88,38 @@ describe("loadExtracts", () => {
     // directory finds nothing for it.
     writeExtract("a.yaml", extract({ location: "pl" }));
     expect([...loadExtracts().keys()]).toEqual(["engineer/pl"]);
+  });
+});
+
+describe("percentile extracts", () => {
+  const percentileExtract = {
+    kind: "percentiles",
+    source: { name: "Stats Office", url: "https://example.com/p", asOf: "2025-05-01", verified: true },
+    role: "engineer",
+    location: "pl",
+    currency: "PLN",
+    occupation: { system: "SOC 2018", code: "15-1252", title: "Software Developers", match: "direct" },
+    unit: "annual",
+    employment: 1000,
+    points: { p10: 10, p25: 25, p50: 50, p75: 75, p90: 90 },
+    retrieval: { method: "test", seriesIds: ["x"], retrievedOn: "2026-12-09", notice: "n" },
+  };
+
+  it("are not observations: loadExtracts skips them and loadPercentileExtracts finds them", () => {
+    writeExtract("obs.yaml", extract({}));
+    const dir = join(rawDir, "pl", "engineer");
+    writeFileSync(join(dir, "pct.yaml"), stringify(percentileExtract));
+    expect(loadExtracts().get("engineer/pl")!.length).toBe(1);
+    const pct = loadPercentileExtracts().get("engineer/pl")!;
+    expect(pct.map((e) => e.points.p50)).toEqual([50]);
+  });
+
+  it("never reach buildBand, so landing raw data cannot change a published band", () => {
+    const dir = join(rawDir, "pl", "engineer");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "pct.yaml"), stringify(percentileExtract));
+    expect(loadExtracts().size).toBe(0);
+    expect(checkDrift(loadExtracts())).toEqual([]);
   });
 });
 

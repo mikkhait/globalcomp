@@ -1,0 +1,34 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Software Developers (15-1252), New York
+  url: https://www.bls.gov/oes/current/oes_ny.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, New York, all industries, annual wages; employment 113510
+role: engineer
+location: us-ny
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1252
+  title: Software Developers
+  match: direct
+unit: annual
+employment: 113510
+points:
+  p10: 97430
+  p25: 127160
+  p50: 166180
+  p75: 205540
+  p90: 224590
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS360000000000015125201
+    - OEUS360000000000015125211
+    - OEUS360000000000015125212
+    - OEUS360000000000015125213
+    - OEUS360000000000015125214
+    - OEUS360000000000015125215
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

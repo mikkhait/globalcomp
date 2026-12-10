@@ -1,0 +1,34 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Web and Digital Interface Designers (15-1255), California
+  url: https://www.bls.gov/oes/current/oes_ca.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, California, all industries, annual wages; employment 27090
+role: designer
+location: us-ca
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1255
+  title: Web and Digital Interface Designers
+  match: direct
+unit: annual
+employment: 27090
+points:
+  p10: 68090
+  p25: 91600
+  p50: 136110
+  p75: 191960
+  p90: 219750
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS060000000000015125501
+    - OEUS060000000000015125511
+    - OEUS060000000000015125512
+    - OEUS060000000000015125513
+    - OEUS060000000000015125514
+    - OEUS060000000000015125515
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

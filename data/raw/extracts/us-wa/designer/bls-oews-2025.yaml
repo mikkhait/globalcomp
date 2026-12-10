@@ -1,0 +1,34 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Web and Digital Interface Designers (15-1255), Washington
+  url: https://www.bls.gov/oes/current/oes_wa.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, Washington, all industries, annual wages; employment 11580
+role: designer
+location: us-wa
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1255
+  title: Web and Digital Interface Designers
+  match: direct
+unit: annual
+employment: 11580
+points:
+  p10: 60580
+  p25: 75570
+  p50: 130480
+  p75: 170400
+  p90: 217290
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS530000000000015125501
+    - OEUS530000000000015125511
+    - OEUS530000000000015125512
+    - OEUS530000000000015125513
+    - OEUS530000000000015125514
+    - OEUS530000000000015125515
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Project Management Specialists (13-1082), California
+  url: https://www.bls.gov/oes/current/oes_ca.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, California, all industries, annual wages; employment 114380
+role: pm
+location: us-ca
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 13-1082
+  title: Project Management Specialists
+  match: proxy
+  note: OEWS has no product-manager occupation. Project Management Specialists coordinate projects, not products, and are likely to read lower than product management pay in software companies.
+unit: annual
+employment: 114380
+points:
+  p10: 69180
+  p25: 85620
+  p50: 120910
+  p75: 155850
+  p90: 188560
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS060000000000013108201
+    - OEUS060000000000013108211
+    - OEUS060000000000013108212
+    - OEUS060000000000013108213
+    - OEUS060000000000013108214
+    - OEUS060000000000013108215
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

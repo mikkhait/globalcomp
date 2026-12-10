@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Database Architects (15-1243), New York
+  url: https://www.bls.gov/oes/current/oes_ny.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, New York, all industries, annual wages; employment 3850
+role: dataEngineer
+location: us-ny
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1243
+  title: Database Architects
+  match: proxy
+  note: OEWS has no data-engineer occupation. Database Architects (design and build data warehouses and large relational databases) is the nearest; Data Scientists (15-2051) was the alternative.
+unit: annual
+employment: 3850
+points:
+  p10: 82540
+  p25: 100550
+  p50: 141350
+  p75: 180280
+  p90: 216550
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS360000000000015124301
+    - OEUS360000000000015124311
+    - OEUS360000000000015124312
+    - OEUS360000000000015124313
+    - OEUS360000000000015124314
+    - OEUS360000000000015124315
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

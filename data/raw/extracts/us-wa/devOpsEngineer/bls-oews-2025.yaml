@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Network and Computer Systems Administrators (15-1244), Washington
+  url: https://www.bls.gov/oes/current/oes_wa.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, Washington, all industries, annual wages; employment 8600
+role: devOpsEngineer
+location: us-wa
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1244
+  title: Network and Computer Systems Administrators
+  match: proxy
+  note: OEWS has no DevOps occupation. Network and Computer Systems Administrators (operate servers and systems) is the nearest; it is likely to read lower than DevOps pay in software companies.
+unit: annual
+employment: 8600
+points:
+  p10: 67500
+  p25: 82800
+  p50: 103910
+  p75: 127740
+  p90: 154620
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS530000000000015124401
+    - OEUS530000000000015124411
+    - OEUS530000000000015124412
+    - OEUS530000000000015124413
+    - OEUS530000000000015124414
+    - OEUS530000000000015124415
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

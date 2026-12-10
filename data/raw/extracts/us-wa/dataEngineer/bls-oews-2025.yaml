@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Database Architects (15-1243), Washington
+  url: https://www.bls.gov/oes/current/oes_wa.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, Washington, all industries, annual wages; employment 2990
+role: dataEngineer
+location: us-wa
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1243
+  title: Database Architects
+  match: proxy
+  note: OEWS has no data-engineer occupation. Database Architects (design and build data warehouses and large relational databases) is the nearest; Data Scientists (15-2051) was the alternative.
+unit: annual
+employment: 2990
+points:
+  p10: 101970
+  p25: 101970
+  p50: 128760
+  p75: 160910
+  p90: 195590
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS530000000000015124301
+    - OEUS530000000000015124311
+    - OEUS530000000000015124312
+    - OEUS530000000000015124313
+    - OEUS530000000000015124314
+    - OEUS530000000000015124315
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
