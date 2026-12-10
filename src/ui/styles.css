@@ -46,6 +46,7 @@ body { margin: 0; }
 .chip-fieldset { margin-bottom: 1rem; }
 .form-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.45rem; }
 .chip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.45rem; }
+.chip-grid.wide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .chip, .seg-btn { display: flex; align-items: center; justify-content: center; gap: 0.35rem; }
 .seg-control { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; }
 
