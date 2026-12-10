@@ -1,0 +1,29 @@
+component: lt
+kind: lt
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "GPMI art. 6 and 20 (VMI tariffs); Sodra rates for employees; VSDI 2026 social-fund law XV-632"
+  url: "https://www.vmi.lt/evmi/tarifai-6-str.-1"
+  asOf: "2026-12-08"
+  verified: true
+notes: >-
+  Resident employee on an indefinite contract, single, no children, no pillar II (voluntary from 2026), accident group I, annual liability.
+  GPM 2026: 20 % to 36 VDU, 25 % to 60 VDU, 32 % above (https://www.vmi.lt/evmi/tarifai-6-str.-1); VDU 2026 = 2,312.15 so 36 VDU = 83,237.40 and 60 VDU = 138,729
+  (VMI commentary; Seimas law XV-632 art. 4 https://www.e-tar.lt/portal/lt/legalAct/f1223df0d9b011f08918e1adc7c5b1ec/asr). Annual non-taxable amount (MNPD):
+  8,964 up to 12 x MMA (13,836 with MMA 1,153), then 8,964 - 0.49 x (income - 13,836), zero from 32,129.88 (GPMI art. 20(1); VMI https://www.vmi.lt/evmi/pajam%C5%B3-deklaravimas1);
+  the tax is the band tax minus 20 % of MNPD - mechanics confirmed against the VMI annual GPM calculator (https://www.vmi.lt/TPP/GPMSkaiciuokle/, 15 incomes, 2026-12-08).
+  Social: employee VSD 12.52 % (pension 8.72 + sickness 1.99 + maternity 1.81) and PSD 6.98 %; employer indefinite 1.77 % = unemployment 1.31 + accident group I 0.14 +
+  Guarantee Fund 0.16 + Long-term employment benefit fund 0.16 (Sodra https://sodra.lt/imoku-tarifai/imoku-tarifai-taikomi-uz-samdomus-darbuotojus). The 60-VDU ceiling applies to
+  VSD and to the employer's social-insurance contributions (Sodra 2026 notice https://sodra.lt/wp-content/uploads/2025/12/Aktuali-informacija-draudejams-2026-metais.pdf);
+  PSD, Guarantee Fund and LTDF are modelled on the whole wage (Sodra states no ceiling for the funds; not stated in statute text we read). Open point: the consolidated Guarantee Fund
+  law (XII-2604 art. 4(3)) still reads 0.2 % while Sodra and the Ministry publish 0.16 %; 0.16 % is used. Not modelled: pillar II 3 % (opt-in), accident groups II-IV, fixed-term contracts.
+params:
+  brackets:
+    - { upTo: 83237.40, rate: 0.2 }
+    - { upTo: 138729, rate: 0.25 }
+    - { upTo: null, rate: 0.32 }
+  nonTaxableAmount: { max: 8964, threshold: 13836, slope: 0.49, creditRate: 0.2 }
+  ceiling: 138729
+  employee: { vsd: 0.1252, psd: 0.0698 }
+  employer: { unemployment: 0.0131, accident: 0.0014, guaranteeFund: 0.0016, ltdf: 0.0016 }
