@@ -25,3 +25,7 @@ notes: Strong IT demand in Warsaw/Krakow; ranges reflect ~3% fast uplift and PLN
 
 taxComponents:
   - pl
+
+models:
+  b2b:
+    taxComponents: [pl-b2b]

@@ -41,6 +41,10 @@ Dockerfile, nginx.conf, deploy.sh   # static hosting on Cloud Run
 
 Every value in `data/` carries a source with a date and a `verified` flag. Salary bands are built from raw public extracts under `data/raw/extracts/` by `npx tsx scripts/band-build.ts` (`--check` validates without writing). The data tests enforce P25 ≤ P50 ≤ P75, a dated source on every band, level-monotonic P50 (two known UK exceptions are registered in `tests/data/bands.test.ts`), and that anything unverified says so in its source name.
 
+## Employment models
+
+`Scenario.model` is `employee` (everywhere), `b2b` (Poland: JDG on the 19% flat tax, standard ZUS, 4.9% health) or `fop` (Ukraine: group 3, 5% single tax, ESV at the minimum, 1% military levy). A contractor model is listed under `models:` in the location file and points at its own component chain in `data/tax/components/`. For these models the invoice is the company's whole cost (no employer lines, no overhead) and the take-home is the contractor's after their own taxes. The assumptions the numbers rest on (zero deductible expenses, standard contributions, VAT passed through) come back in `Result.notModelled`. FOP group 3 is refused above its annual revenue limit (`MODEL_NOT_APPLICABLE`). The generic cost-only `contractor` model is not built.
+
 ## FX
 
 `data/fx/<yyyy-mm>.yaml` is a monthly snapshot (USD per unit, six decimals) from Frankfurter (ECB) and the National Bank of Ukraine; the newest month is the one the app uses. `.github/workflows/fx-refresh.yml` runs `scripts/fx-refresh.ts` on the 1st, runs the data check, tests and build, and opens a pull request. Merging it publishes. Run it by hand with `npx tsx scripts/fx-refresh.ts --dry-run` (add `--month YYYY-MM` to override). It refuses to overwrite an existing month and aborts if a rate moves more than 20% in a month. The repository setting "Allow GitHub Actions to create and approve pull requests" must be on for the workflow to open the PR.

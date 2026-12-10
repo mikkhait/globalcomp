@@ -1,4 +1,4 @@
-import { LEVEL_IDS, ROLE_IDS, type BandKey, type LocationId } from "../data/ids";
+import { LEVEL_IDS, MODEL_IDS, ROLE_IDS, type BandKey, type LocationId } from "../data/ids";
 import type { Dataset } from "../data/load";
 import type { Source } from "../data/schema";
 import { isIsoDate, NoRulesInForceError, selectInForce } from "./effective";
@@ -63,7 +63,9 @@ export function compute(s: Scenario, ds: Dataset): Result {
   if (!location) throw new ScenarioError("UNKNOWN_LOCATION", `"${s.location}" is not in the dataset`);
   if (!(ROLE_IDS as readonly string[]).includes(s.role)) throw new ScenarioError("UNKNOWN_ROLE", `"${s.role}"`);
   if (!(LEVEL_IDS as readonly string[]).includes(s.level)) throw new ScenarioError("UNKNOWN_LEVEL", `"${s.level}"`);
-  if (s.model !== "employee") throw new ScenarioError("UNSUPPORTED_MODEL", `employment model "${s.model}" is not modelled yet`);
+  if (!(MODEL_IDS as readonly string[]).includes(s.model)) throw new ScenarioError("UNSUPPORTED_MODEL", `employment model "${s.model}" is not modelled`);
+  const contractor = s.model === "employee" ? undefined : location.models?.[s.model];
+  if (s.model !== "employee" && !contractor) throw new ScenarioError("UNSUPPORTED_MODEL", `"${s.model}" is not available in ${location.name}`);
   if (s.bandPoint !== undefined && !(["p25", "p50", "p75"] as const).includes(s.bandPoint)) {
     throw new ScenarioError("BAD_BAND_POINT", `bandPoint must be p25, p50 or p75, got "${s.bandPoint}"`);
   }
@@ -105,8 +107,9 @@ export function compute(s: Scenario, ds: Dataset): Result {
   const lines: JurisdictionLines = { incomeTax: [], social: [], employer: [], notModelled: [] };
   const rulesUsed: Result["rulesUsed"] = [];
   const stale: Result["stale"] = [];
-  if (location.taxComponents) {
-    const run = runComponents(ds, location.taxComponents, gross, s.date, employerSize);
+  const components = contractor ? contractor.taxComponents : location.taxComponents;
+  if (components) {
+    const run = runComponents(ds, components, gross, s.date, employerSize);
     Object.assign(lines, run.lines);
     stale.push(...run.stale);
     rulesUsed.push(...run.rulesUsed.map((u) => ({ location: location.id, ...u })));
@@ -122,16 +125,20 @@ export function compute(s: Scenario, ds: Dataset): Result {
   // 7. Overhead
   const overrideSource: Source = { name: "user override", asOf: s.date, verified: false };
   const monthly = s.overheadMonthly ?? location.overhead.monthly;
-  const overhead: Line = {
-    id: "overhead",
-    label: "Overhead (equipment, software, workspace)",
-    amount: toLocal((toMinor(monthly) * 12) as Minor, location.overhead.currency),
-    source: s.overheadMonthly === undefined ? location.overhead.source : overrideSource,
-  };
+  // A contractor's invoice is the company's whole cost (design spec section 5): they bring their own equipment.
+  const overhead: Line = contractor
+    ? { id: "overhead", label: "Overhead — none; the invoice is the whole cost", amount: 0 as Minor, source: { name: "design spec section 5 assumption — unverified", asOf: s.date, verified: false } }
+    : {
+        id: "overhead",
+        label: "Overhead (equipment, software, workspace)",
+        amount: toLocal((toMinor(monthly) * 12) as Minor, location.overhead.currency),
+        source: s.overheadMonthly === undefined ? location.overhead.source : overrideSource,
+      };
 
   // 8. Totals
   const net = (gross - sum(lines.incomeTax) - sum(lines.social)) as Minor;
   return {
+    model: s.model,
     currency: location.currency,
     gross,
     band: { ...band, point },

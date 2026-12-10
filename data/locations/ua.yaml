@@ -25,3 +25,7 @@ notes: Currency converted to USD for Ukraine using November 2025 FX. Ranges refl
 
 taxComponents:
   - ua
+
+models:
+  fop:
+    taxComponents: [ua-fop]
