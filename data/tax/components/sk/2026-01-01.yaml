@@ -1,0 +1,29 @@
+component: sk
+kind: sk
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "Zakon 595/2003 (income tax) and 461/2003, 580/2004 as enacted on 2026-12-08; Socialna poistovna rates table 2026"
+  url: "https://www.socpoist.sk/socialne-poistenie/platenie-poistneho/tabulky-platenia-poistneho/tabulky-platenia-poistneho-od-1-6"
+  asOf: "2026-12-08"
+  verified: true
+notes: >-
+  Resident employee, indefinite contract, single, no children, annual liability with pay spread evenly (monthly assessment-base ceiling x 12).
+  Income tax (zakon 595/2003, Slov-Lex consolidated text effective 2026-01-01 https://static.slov-lex.sk/static/SK/ZZ/2003/595/20260101.print.html): base = pay minus employee insurance (§5(8));
+  non-taxable part 21.0 x living minimum up to 91.8 x, then 51.6 x minus a third of the base (§11(2)); 19 % to 154.8 x, 25 % to 212.4 x, 30 % to 264 x, 35 % above (§15); two decimals half up (§47).
+  The §11 and §15 multiples are identical in the 2026 and 2027 consolidated texts. Living minimum valid on 1 January: 2026 = 284.13 (Socialna poistovna notice, in force from 2025-07-01),
+  2027 = 295.22 (Opatrenie MPSVR 155/2026 Z. z., in force from 2026-07-01, https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2026/155/20260701). The Financial Directorate had not published
+  the 2027 euro thresholds on 2026-12-08; they are the statute multiples x 295.22 (45,700.06 / 62,704.73 / 77,938.08). Contributions (zakon 461/2003 §130-137, identical in the 2026 and 2027
+  consolidated texts): employee sickness 1.4, old-age 4, disability 3, unemployment 1 %; employer 1.4, 14, 3, unemployment 0.5 + support financing 0.5, guarantee 0.25, reserve fund 4.75 up to the monthly
+  ceiling, accident 0.8 % without ceiling; each fund rounded down to the cent. Monthly ceiling: 2026 16,764 (Socialna poistovna table), 2027 17,820 (Socialna poistovna notice 2026-07-30;
+  = 11 x one twelfth of the 2025 general assessment base 19,440). Health (zakon 580/2004, https://static.slov-lex.sk/static/SK/ZZ/2004/580/20260101.print.html): employee 5 % (§12(1)(a)), employer 11 % (§38ezk,
+  valid 2026-01-01 to 2027-12-31), no ceiling. Not modelled: the health deduction item (zero from 6,840 a year, §13a), second pillar (an allocation inside the 18 % old-age total, no extra cost),
+  child tax bonus, bonus paid in a single month (the model spreads pay evenly). No official employee calculator exists; goldens are statute arithmetic.
+params:
+  livingMinimum: 284.13
+  nonTaxablePart: { flat: 21.0, phaseOutStart: 91.8, intercept: 51.6, divisor: 3 }
+  bandEdges: [154.8, 212.4, 264]
+  bandRates: [0.19, 0.25, 0.30, 0.35]
+  monthlyCeiling: 16764
+  employee: { sickness: 0.014, oldAge: 0.04, disability: 0.03, unemployment: 0.01, health: 0.05 }
+  employer: { sickness: 0.014, oldAge: 0.14, disability: 0.03, unemployment: 0.01, guarantee: 0.0025, reserveFund: 0.0475, accident: 0.008, health: 0.11 }

@@ -1,0 +1,24 @@
+component: lt
+kind: lt
+effectiveFrom: "2027-01-01"
+expectedNextFrom: "2028-01-01"
+source:
+  name: "2027 social-fund law draft (VDU 2,522.15) and MMA 1,245; rates carried from 2026 - unverified"
+  url: "https://www.vmi.lt/evmi/mokesciu-naujienos/-/asset_publisher/Ayr4qj31Q5pu/content/d-c4-97l-minimaliosios-m-c4-97nesin-c4-97s-algos-dyd-c5-beio-2027-metais"
+  asOf: "2026-12-08"
+  verified: false
+notes: >-
+  UNVERIFIED. The 2027 average wage (VDU) 2,522.15 is only in the draft 2027 Sodra budget law (e-tar draft; the Seimas votes on it on 2026-12-10), so the GPM bands
+  (36 VDU = 90,797.40; 60 VDU = 151,329) and the social ceiling are derived from a draft. The 2027 minimum monthly wage 1,245 is official (Government resolution, VMI notice):
+  MNPD threshold 12 x 1,245 = 14,940, max 8,964 and slope 0.49 are the unchanged statute formula (GPMI art. 20). Rates (VSD 12.52, employer unemployment 1.31, accident group I 0.14)
+  are in the draft unchanged; PSD 6.98 %, Guarantee Fund 0.16 % and LTDF 0.16 % are not in the draft and are carried from 2026. Re-check after the Seimas vote and replace
+  with a verified file.
+params:
+  brackets:
+    - { upTo: 90797.40, rate: 0.2 }
+    - { upTo: 151329, rate: 0.25 }
+    - { upTo: null, rate: 0.32 }
+  nonTaxableAmount: { max: 8964, threshold: 14940, slope: 0.49, creditRate: 0.2 }
+  ceiling: 151329
+  employee: { vsd: 0.1252, psd: 0.0698 }
+  employer: { unemployment: 0.0131, accident: 0.0014, guaranteeFund: 0.0016, ltdf: 0.0016 }
