@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { isIsoDate } from "../engine/effective";
-import { LOCATION_IDS, ROLE_IDS } from "./ids";
+import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS } from "./ids";
 import { SourceSchema } from "./schema";
 
 const Wage = z.number().int().positive();
@@ -46,3 +46,32 @@ export const PercentileExtractSchema = z
   .refine((e) => !e.source.verified || e.source.url !== undefined, { message: "a verified source needs a url", path: ["source", "url"] });
 
 export type PercentileExtract = z.infer<typeof PercentileExtractSchema>;
+
+/** A position in an occupation's wage distribution, as a percentile. Published points run P10..P90, so a model may not leave that range. */
+const Position = z.number().min(10).max(90);
+
+const Slice = z
+  .object({ p25: Position, p50: Position, p75: Position })
+  .refine((s) => s.p25 <= s.p50 && s.p50 <= s.p75, { message: "slice must satisfy p25 <= p50 <= p75" });
+
+/**
+ * How an occupation-wide distribution is cut into L2..L6 bands. This is an
+ * assumption (the sources have no seniority levels), so it lives in data where a
+ * reviewer can read and change it, and `appliesTo` lists the locations whose bands
+ * have actually been built from it.
+ */
+export const LevelModelSchema = z
+  .object({
+    name: z.string().min(1),
+    description: z.string().min(1),
+    appliesTo: z.array(z.enum(LOCATION_IDS)),
+    /** Build bands from proxy occupations too. Off by default: a proxy's pay can sit far from the role's. */
+    includeProxy: z.boolean(),
+    levels: z.object({ L2: Slice, L3: Slice, L4: Slice, L5: Slice, L6: Slice }),
+  })
+  .refine(
+    (m) => LEVEL_IDS.every((l, i) => i === 0 || m.levels[l].p50 > m.levels[LEVEL_IDS[i - 1]!].p50),
+    { message: "each level's p50 position must be above the level below", path: ["levels"] },
+  );
+
+export type LevelModel = z.infer<typeof LevelModelSchema>;

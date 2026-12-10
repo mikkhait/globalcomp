@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkDrift, loadExtracts, loadPercentileExtracts } from "../../scripts/band-build";
+import { checkDrift, loadExtracts, loadLevelModel, loadPercentileExtracts } from "../../scripts/band-build";
 import { extractsFromResponses, renderExtract } from "../../scripts/bls-oews-fetch";
 
 const ROOT = join(import.meta.dirname, "../..");
@@ -17,7 +17,7 @@ const extracts = loadExtracts();
 
 describe("raw extracts", () => {
   it("builds to exactly the committed band files", () => {
-    expect(checkDrift(extracts)).toEqual([]);
+    expect(checkDrift(extracts, loadPercentileExtracts(), loadLevelModel())).toEqual([]);
   });
 
   it("gives every verified source a URL and a real date", () => {

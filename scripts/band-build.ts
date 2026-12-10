@@ -33,7 +33,7 @@ import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
 import { stringify } from "yaml";
-import { PercentileExtractSchema, type PercentileExtract } from "../src/data/rawSchema";
+import { LevelModelSchema, PercentileExtractSchema, type LevelModel, type PercentileExtract } from "../src/data/rawSchema";
 import { BandSetSchema, type BandSet } from "../src/data/schema";
 import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type BandKey, type LevelId, type LocationId, type RoleId } from "../src/data/ids";
 
@@ -208,6 +208,91 @@ export function buildBand(extracts: RawExtract[], role: RoleId, location: Locati
   };
 }
 
+const PCT_KEYS = [
+  [10, "p10"],
+  [25, "p25"],
+  [50, "p50"],
+  [75, "p75"],
+  [90, "p90"],
+] as const;
+
+/** Value at percentile `q` of a distribution published at P10/25/50/75/90: linear between points, never beyond them. */
+export function valueAtPercentile(points: PercentileExtract["points"], q: number): number {
+  if (q < 10) throw new Error(`P${q} is below the lowest published point (P10); refusing to extrapolate`);
+  if (q > 90) throw new Error(`P${q} is above the highest published point (P90); refusing to extrapolate`);
+  for (let i = 1; i < PCT_KEYS.length; i++) {
+    const [hiQ, hiKey] = PCT_KEYS[i]!;
+    if (q <= hiQ) {
+      const [loQ, loKey] = PCT_KEYS[i - 1]!;
+      const lo = points[loKey];
+      const hi = points[hiKey];
+      return lo + ((hi - lo) * (q - loQ)) / (hiQ - loQ);
+    }
+  }
+  return points.p90;
+}
+
+const fmtPos = (n: number) => `P${Number.isInteger(n) ? n : n.toFixed(1)}`;
+
+/**
+ * Band from one occupation-wide distribution through a level model. Always `low`
+ * confidence (the level split is assumed, not measured), `unverified` if the
+ * source itself is. The source line says "Derived from", because the numbers are
+ * ours and the source's terms forbid presenting modified data as the source's own.
+ */
+export function buildPercentileBand(ext: PercentileExtract, model: LevelModel): BandSet {
+  const levels = {} as BandSet["levels"];
+  for (const lvl of LEVEL_IDS) {
+    const slice = model.levels[lvl];
+    levels[lvl] = {
+      p25: Math.round(valueAtPercentile(ext.points, slice.p25)),
+      p50: Math.round(valueAtPercentile(ext.points, slice.p50)),
+      p75: Math.round(valueAtPercentile(ext.points, slice.p75)),
+    };
+  }
+  const proxy =
+    ext.occupation.match === "proxy"
+      ? ` Proxy occupation: ${ext.occupation.title} stands in for the role.${ext.occupation.note ? ` ${ext.occupation.note}` : ""}`
+      : "";
+  const slices = LEVEL_IDS.map((l) => `${l}=${fmtPos(model.levels[l].p25)}–${fmtPos(model.levels[l].p75)}`).join(", ");
+  return {
+    role: ext.role,
+    location: ext.location,
+    currency: ext.currency,
+    levels,
+    confidence: ext.source.verified ? "low" : "unverified",
+    sources: [
+      {
+        name: ext.source.verified ? `Derived from ${ext.source.name}` : ext.source.name,
+        url: ext.source.url,
+        asOf: ext.source.asOf,
+        verified: ext.source.verified,
+        sample: `${ext.source.sample ?? ""}; retrieved ${ext.retrieval.retrievedOn}; level bands are slices of the whole-occupation distribution (model ${model.name}).${proxy} ${ext.retrieval.notice}`.replace(/^; /, ""),
+      },
+    ],
+    levelMapping: `Model ${model.name}: the source has no seniority levels, so each level is an assumed slice of the occupation's wage distribution (percentiles ${slices}), interpolated between the published P10/P25/P50/P75/P90.`,
+  };
+}
+
+function bandsFromPercentiles(percentiles: Map<string, PercentileExtract[]>, model: LevelModel): Array<{ key: string; band: BandSet }> {
+  const out: Array<{ key: string; band: BandSet }> = [];
+  for (const [key, list] of [...percentiles].sort(([a], [b]) => a.localeCompare(b))) {
+    const [, location] = key.split("/") as [RoleId, LocationId];
+    if (!model.appliesTo.includes(location)) continue;
+    if (!model.includeProxy && list.every((e) => e.occupation.match === "proxy")) continue;
+    if (list.length > 1) throw new Error(`${key}: more than one percentile extract; combining sources is a decision, not a default`);
+    out.push({ key, band: buildPercentileBand(list[0]!, model) });
+  }
+  return out;
+}
+
+export const LEVEL_MODEL_PATH = join(ROOT, "data/raw/level-model.yaml");
+
+export function loadLevelModel(path: string = LEVEL_MODEL_PATH): LevelModel | null {
+  if (!statSync(path, { throwIfNoEntry: false })?.isFile()) return null;
+  return LevelModelSchema.parse(parse(readFileSync(path, "utf8")));
+}
+
 export function bandPath(role: string, location: string): string {
   return join(getBandsDir(), role, `${location}.yaml`);
 }
@@ -239,18 +324,35 @@ function readCommitted(role: string, location: string): BandSet | null {
   return BandSetSchema.parse(parse(readFileSync(path, "utf8")));
 }
 
-/** Cells that have raw extracts but whose committed band file is missing or is not what the extracts build to. */
-export function checkDrift(extracts: Map<string, RawExtract[]>): string[] {
+/**
+ * Cells that have raw extracts but whose committed band file is missing or is not what the extracts
+ * build to. Percentile extracts count only for locations the level model lists in `appliesTo`.
+ */
+export function checkDrift(
+  extracts: Map<string, RawExtract[]>,
+  percentiles?: Map<string, PercentileExtract[]>,
+  model?: LevelModel | null,
+): string[] {
+  const wanted = new Map<string, BandSet>();
+  for (const [key, arr] of extracts) {
+    const [role, location] = key.split("/") as [RoleId, LocationId];
+    wanted.set(key, buildBand(arr, role, location));
+  }
+  if (percentiles && model) {
+    for (const { key, band } of bandsFromPercentiles(percentiles, model)) {
+      if (wanted.has(key)) throw new Error(`${key}: has both observation and percentile extracts; pick one`);
+      wanted.set(key, band);
+    }
+  }
   const drift: string[] = [];
-  for (const [key, arr] of [...extracts].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [key, band] of [...wanted].sort(([a], [b]) => a.localeCompare(b))) {
     const [role, location] = key.split("/") as [RoleId, LocationId];
     const path = bandPath(role, location);
     if (!statSync(path, { throwIfNoEntry: false })?.isFile()) {
       drift.push(`${key}: no committed band file`);
       continue;
     }
-    const want = renderBand(buildBand(arr, role, location));
-    if (readFileSync(path, "utf8") !== want) drift.push(`${key}: committed band differs from the extracts`);
+    if (readFileSync(path, "utf8") !== renderBand(band)) drift.push(`${key}: committed band differs from the extracts`);
   }
   return drift;
 }
@@ -275,44 +377,52 @@ async function main(): Promise<void> {
     },
   });
   const extracts = loadExtracts();
+  const percentiles = loadPercentileExtracts();
+  const model = loadLevelModel();
   if (values.list) {
     for (const [key, arr] of extracts) {
       console.log(`${key}: ${arr.length} extract(s)`);
       for (const e of arr) console.log(`  - ${e.source.name} (${e.source.asOf})`);
     }
+    for (const [key, arr] of percentiles) {
+      const first = arr[0]!;
+      const adopted = model?.appliesTo.includes(first.location) && (model.includeProxy || first.occupation.match === "direct") ? "adopted" : "raw only";
+      console.log(`${key}: ${arr.length} percentile extract(s) [${adopted}]`);
+    }
     return;
   }
 
-  if (extracts.size === 0) {
-    // No extracts means nothing to build or drift from; the live bands are untouched.
-    console.log("no raw extracts under data/raw/extracts/ — nothing to build");
+  const planned = new Map<string, BandSet>();
+  for (const [key, arr] of extracts) {
+    const [role, location] = key.split("/") as [RoleId, LocationId];
+    planned.set(key, buildBand(arr, role, location));
+  }
+  if (model) for (const { key, band } of bandsFromPercentiles(percentiles, model)) planned.set(key, band);
+  for (const band of planned.values()) BandSetSchema.parse(band);
+
+  if (planned.size === 0) {
+    // Nothing adopted: the live bands are untouched.
+    console.log("no adopted extracts under data/raw/ — nothing to build");
     return;
   }
 
   if (values.check) {
-    for (const [key, arr] of extracts) {
-      const [role, location] = key.split("/") as [RoleId, LocationId];
-      BandSetSchema.parse(buildBand(arr, role, location));
-    }
-    const drift = checkDrift(extracts);
+    const drift = checkDrift(extracts, percentiles, model);
     if (drift.length > 0) {
       for (const d of drift) console.error(`drift: ${d}`);
       process.exit(1);
     }
-    console.log(`band-build check OK: ${extracts.size} cell(s) match their extracts`);
+    console.log(`band-build check OK: ${planned.size} cell(s) match their extracts`);
     return;
   }
 
   const wanted = values.role && values.location ? `${values.role}/${values.location}` : null;
-  if (wanted && !extracts.has(wanted)) {
+  if (wanted && !planned.has(wanted)) {
     console.error(`no extracts for ${wanted}`);
     process.exit(1);
   }
-  for (const [key, arr] of extracts) {
+  for (const [key, band] of [...planned].sort(([a], [b]) => a.localeCompare(b))) {
     if (wanted && key !== wanted) continue;
-    const [role, location] = key.split("/") as [RoleId, LocationId];
-    const band = buildBand(arr, role, location);
-    BandSetSchema.parse(band);
     writeBand(band);
   }
 }
