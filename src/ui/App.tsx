@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import compiled from "virtual:dataset";
-import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type RoleId } from "../data/ids";
+import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type ModelId, type RoleId } from "../data/ids";
 import type { ComponentRuleSet } from "../data/schema";
 import { compute, hydrateDataset, todayLocal, toMajor, type BandPoint, type Result } from "../engine/browser";
 import { bandRows } from "./bands";
 import { money, pct } from "./format";
 import { toUsd } from "./fx";
+import { applyPatch, MODEL_LABEL, modelsFor, resultCopy } from "./models";
 import { parseSearch, toSearch, type Screen, type UiState } from "./url";
 
 const ds = hydrateDataset(compiled);
@@ -41,13 +42,21 @@ function loadInitial(): UiState {
     stored = {};
   }
   const url = parseSearch(window.location.search);
-  return {
-    screen: url.screen ?? stored.screen ?? "role",
-    role: url.role ?? stored.role,
-    level: url.level ?? stored.level,
-    location: url.location ?? stored.location,
-    bandPoint: url.bandPoint ?? stored.bandPoint ?? "p50",
-  };
+  // A link that names a location owns the model too: a stored contractor model must not leak onto it.
+  const location = url.location ?? stored.location;
+  const model = url.location ? url.model : (url.model ?? stored.model);
+  return applyPatch(
+    {
+      screen: url.screen ?? stored.screen ?? "role",
+      role: url.role ?? stored.role,
+      level: url.level ?? stored.level,
+      location,
+      bandPoint: url.bandPoint ?? stored.bandPoint ?? "p50",
+      model,
+    },
+    {},
+    ds.locations,
+  );
 }
 
 export function App() {
@@ -71,7 +80,7 @@ export function App() {
           location: state.location,
           role: state.role,
           level: state.level,
-          model: "employee",
+          model: state.model ?? "employee",
           date: todayLocal(),
           bandPoint: custom === undefined ? (state.bandPoint ?? "p50") : undefined,
           gross: custom,
@@ -85,9 +94,9 @@ export function App() {
       const msg = e instanceof Error ? e.message : String(e);
       return { ok: false as const, error: msg };
     }
-  }, [state.role, state.level, state.location, state.bandPoint, gross, bonus, size]);
+  }, [state.role, state.level, state.location, state.bandPoint, state.model, gross, bonus, size]);
 
-  const set = (patch: Partial<UiState>) => setState((s) => ({ ...s, ...patch }));
+  const set = (patch: Partial<UiState>) => setState((s) => applyPatch(s, patch, ds.locations));
 
   return (
     <div class="app">
@@ -118,11 +127,13 @@ function Chips<T extends string>(props: {
   options: { id: T; label: string; extra?: string }[];
   onChange: (id: T) => void;
   kind: "chip" | "seg";
+  /** Longer labels (e.g. "FOP (group 3)") get wider cells so they stay on one line. */
+  wide?: boolean;
 }) {
   return (
     <div class="chip-fieldset" role="group" aria-label={props.label}>
       <div class="form-label">{props.label}</div>
-      <div class={props.kind === "seg" ? "seg-control" : "chip-grid"} role="radiogroup" aria-label={props.label}>
+      <div class={props.kind === "seg" ? "seg-control" : props.wide ? "chip-grid wide" : "chip-grid"} role="radiogroup" aria-label={props.label}>
         {props.options.map((o) => (
           <button
             type="button"
@@ -151,6 +162,9 @@ function RoleCost(props: {
   setSize: (s: "small" | "established") => void;
 }) {
   const { state, set, result } = props;
+  const offered = modelsFor(state.location ? ds.locations.get(state.location) : undefined);
+  const model = state.model ?? "employee";
+  const copy = resultCopy(model);
   const locOrder = ["us-ca", "us-ny", "us-tx", "us-wa", "ca-bc", "uk", "de", "es", "pl", "lt", "sk", "ua"] as LocationId[];
   const picker = (
     <>
@@ -169,12 +183,13 @@ function RoleCost(props: {
     <main class="role-cost">
       {result.ok && (
         <section class="hero-card" aria-live="polite">
-          <div class="hero-label">Annual cost to the company</div>
+          <div class="hero-label">{copy.heroLabel}</div>
           <div class="hero-value">{money(toMajor(result.value.employer.totalCost), result.value.currency)}</div>
           <div class="hero-sub">
-            Take-home <strong>{money(toMajor(result.value.employee.net), result.value.currency)}</strong> · effective tax {pct(result.value.employee.effectiveRate)}
+            {copy.takeHomeLabel} <strong>{money(toMajor(result.value.employee.net), result.value.currency)}</strong> · effective tax {pct(result.value.employee.effectiveRate)}
           </div>
           <div class="hero-meta">
+            {model !== "employee" && <span class="tag">{MODEL_LABEL[model]}</span>}
             <span>Band {result.value.band.point.toUpperCase()}</span>
             {result.value.band.confidence === "unverified" && <span class="tag">Indicative band</span>}
           </div>
@@ -191,6 +206,10 @@ function RoleCost(props: {
         </details>
       ) : (
         picker
+      )}
+
+      {offered.length > 1 && (
+        <Chips label="Employment model" kind="chip" wide value={model} onChange={(m: ModelId) => set({ model: m })} options={offered.map((id) => ({ id, label: MODEL_LABEL[id] }))} />
       )}
 
       {result.ok && (
@@ -224,8 +243,9 @@ function RoleCost(props: {
           {state.role && state.location && (
             <BandChart role={state.role} location={state.location} selected={state.level} currency={result.value.band.currency} />
           )}
-          <Lines title="Employee" result={result.value} />
-          <Lines title="Employer" result={result.value} employer />
+          <Lines title={copy.taxTitle} result={result.value} />
+          <Lines title={copy.companyTitle} result={result.value} employer />
+          {result.value.notModelled.length > 0 && copy.assumptionsTitle && <h2>{copy.assumptionsTitle}</h2>}
           {result.value.notModelled.length > 0 && (
             <ul class="notes">
               {result.value.notModelled.map((n) => (
@@ -291,6 +311,7 @@ function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) 
   const fx = ds.fx.usdPerUnit as Record<string, number>;
   const rows = LOCATION_IDS.map((location) => {
     try {
+      // Compare is employee-only on purpose: a contractor in one location against employees in the rest is not like for like.
       const r = compute(
         { location, role: state.role!, level: state.level!, model: "employee", date: todayLocal(), bandPoint: state.bandPoint ?? "p50" },
         ds,
@@ -311,7 +332,7 @@ function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) 
   return (
     <main>
       <p>
-        {ROLE_LABEL[state.role]} {state.level} at {(state.bandPoint ?? "p50").toUpperCase()} · amounts in USD
+        {ROLE_LABEL[state.role]} {state.level} at {(state.bandPoint ?? "p50").toUpperCase()} · employee model in every location · amounts in USD
       </p>
       <table>
         <thead>
@@ -571,8 +592,8 @@ function About() {
           {colSource ? `Last reviewed ${colSource.asOf}. ` : ""}Cost-of-living figures are monthly; overhead is a flat monthly amount per location.
         </li>
         <li>
-          <strong>One personal situation is assumed.</strong> Single filer, standard deduction, employee on payroll. Contractor arrangements, dependants and other
-          deductions are not modelled.
+          <strong>One personal situation is assumed.</strong> Single filer, standard deduction, employee on payroll. Where a contractor model is offered (Poland B2B,
+          Ukraine FOP) it assumes no deductible business expenses, standard contributions and VAT passed through. Dependants and other deductions are not modelled.
         </li>
         <li>
           <strong>Exchange rates are a snapshot.</strong> {ds.fx.month}, from {ds.fx.sources.map((s) => s.name.split(" — ")[0]).join(" and ")}.

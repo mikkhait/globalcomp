@@ -27,3 +27,27 @@ describe("parseSearch", () => {
     expect(parseSearch(qs)).toEqual(base);
   });
 });
+
+describe("model in the URL", () => {
+  it("round-trips a contractor model", () => {
+    const s: UiState = { ...base, location: "pl", model: "b2b" };
+    expect(toSearch(s)).toContain("model=b2b");
+    expect(parseSearch(toSearch(s)).model).toBe("b2b");
+    expect(parseSearch("?location=ua&model=fop").model).toBe("fop");
+  });
+
+  it("leaves the URL unchanged for employee, so existing links stay identical", () => {
+    expect(toSearch({ ...base, model: "employee" })).toBe(toSearch(base));
+    expect(toSearch({ ...base, model: "employee" })).not.toContain("model=");
+  });
+
+  it("ignores an unknown model", () => {
+    expect(parseSearch("?model=contractor").model).toBeUndefined();
+    expect(parseSearch("?model=").model).toBeUndefined();
+  });
+
+  it("treats an explicit model=employee as employee", () => {
+    expect(parseSearch("?model=employee").model).toBe("employee");
+  });
+});
+
