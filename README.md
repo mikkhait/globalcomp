@@ -30,16 +30,20 @@ data/        # all numbers, as YAML: bands, locations, tax, fx, content, raw ext
 src/data/    # schemas (zod), loader, compiler
 src/engine/  # pure TypeScript: money, tax components, compute()
 src/ui/      # Preact app
-scripts/     # check-data.ts, band-build.ts
+scripts/     # check-data.ts, band-build.ts, fx-refresh.ts
 tests/       # engine, golden tax cases, data rules, UI
 docs/        # dated design spec, plans and research from the rebuild
-.github/     # CI gate
+.github/     # CI gate, monthly FX refresh
 Dockerfile, nginx.conf, deploy.sh   # static hosting on Cloud Run
 ```
 
 ## Data
 
 Every value in `data/` carries a source with a date and a `verified` flag. Salary bands are built from raw public extracts under `data/raw/extracts/` by `npx tsx scripts/band-build.ts` (`--check` validates without writing). The data tests enforce P25 ≤ P50 ≤ P75, a dated source on every band, level-monotonic P50 (two known UK exceptions are registered in `tests/data/bands.test.ts`), and that anything unverified says so in its source name.
+
+## FX
+
+`data/fx/<yyyy-mm>.yaml` is a monthly snapshot (USD per unit, six decimals) from Frankfurter (ECB) and the National Bank of Ukraine; the newest month is the one the app uses. `.github/workflows/fx-refresh.yml` runs `scripts/fx-refresh.ts` on the 1st, runs the data check, tests and build, and opens a pull request. Merging it publishes. Run it by hand with `npx tsx scripts/fx-refresh.ts --dry-run` (add `--month YYYY-MM` to override). It refuses to overwrite an existing month and aborts if a rate moves more than 20% in a month. The repository setting "Allow GitHub Actions to create and approve pull requests" must be on for the workflow to open the PR.
 
 ## Deploy
 

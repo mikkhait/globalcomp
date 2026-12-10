@@ -1,0 +1,111 @@
+name: fx-refresh
+
+# Monthly FX snapshot. On the 1st it fetches Frankfurter (ECB) + NBU, writes
+# data/fx/<yyyy-mm>.yaml and opens a pull request. Merging that PR publishes
+# (merge to main deploys). Nothing here merges or deploys.
+#
+# Design: docs/superpowers/specs/2026-12-05-globalcomp-v3-design.md section 6.4.
+# Replaces the retired Hermes cron job d50ce01668fe, which edited the old v2 data.js.
+#
+# Requirements on the repository (Settings > Actions > General > Workflow permissions):
+#   "Allow GitHub Actions to create and approve pull requests" must be on, or
+#   `gh pr create` below is refused. This workflow never approves anything.
+#
+# A pull request opened with the built-in token does not start other workflows,
+# so the ci.yml gate does not run on the PR this opens. The same four checks
+# (schema check, tests, build) therefore run in this job BEFORE the PR is opened;
+# a failure stops the job and no PR is opened.
+#
+# Re-runs are safe: if the month's file, branch or an open PR already exists the
+# job exits without touching anything.
+#
+# Pinned to the same commit SHAs as ci.yml. Bump deliberately.
+
+on:
+  schedule:
+    - cron: "0 9 1 * *" # 09:00 UTC on the 1st
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Month to snapshot (YYYY-MM). Blank = current UTC month."
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: fx-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_MONTH: ${{ inputs.month }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Work out the month and whether there is anything to do
+        id: plan
+        run: |
+          month="${INPUT_MONTH:-$(date -u +%Y-%m)}"
+          if ! [[ "$month" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]]; then
+            echo "::error::month '$month' is not YYYY-MM"; exit 1
+          fi
+          branch="data/fx-$month"
+          skip=""
+          if [ -f "data/fx/$month.yaml" ]; then skip="data/fx/$month.yaml is already on main"; fi
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then skip="branch $branch already exists"; fi
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then skip="an open PR for $branch already exists"; fi
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          if [ -n "$skip" ]; then
+            echo "::notice::Nothing to do: $skip"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.plan.outputs.skip == 'false'
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - if: steps.plan.outputs.skip == 'false'
+        run: npm ci
+
+      - name: Fetch rates and write the snapshot
+        if: steps.plan.outputs.skip == 'false'
+        run: npx tsx scripts/fx-refresh.ts --month "${{ steps.plan.outputs.month }}" --summary-file "$RUNNER_TEMP/fx-summary.md"
+
+      - name: Validate data files against schema
+        if: steps.plan.outputs.skip == 'false'
+        run: npm run data:check
+
+      - name: Unit and golden tests
+        if: steps.plan.outputs.skip == 'false'
+        run: npm test
+
+      - name: Production build
+        if: steps.plan.outputs.skip == 'false'
+        run: npm run build
+
+      - name: Open the pull request
+        if: steps.plan.outputs.skip == 'false'
+        run: |
+          month="${{ steps.plan.outputs.month }}"
+          branch="${{ steps.plan.outputs.branch }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "data/fx/$month.yaml"
+          git commit -m "data: FX snapshot $month"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "data: FX snapshot $month" \
+            --body-file "$RUNNER_TEMP/fx-summary.md"
