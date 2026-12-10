@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Network and Computer Systems Administrators (15-1244), New York
+  url: https://www.bls.gov/oes/current/oes_ny.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, New York, all industries, annual wages; employment 18220
+role: devOpsEngineer
+location: us-ny
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1244
+  title: Network and Computer Systems Administrators
+  match: proxy
+  note: OEWS has no DevOps occupation. Network and Computer Systems Administrators (operate servers and systems) is the nearest; it is likely to read lower than DevOps pay in software companies.
+unit: annual
+employment: 18220
+points:
+  p10: 69930
+  p25: 83630
+  p50: 105810
+  p75: 134390
+  p90: 166810
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS360000000000015124401
+    - OEUS360000000000015124411
+    - OEUS360000000000015124412
+    - OEUS360000000000015124413
+    - OEUS360000000000015124414
+    - OEUS360000000000015124415
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Project Management Specialists (13-1082), Texas
+  url: https://www.bls.gov/oes/current/oes_tx.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, Texas, all industries, annual wages; employment 138960
+role: pm
+location: us-tx
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 13-1082
+  title: Project Management Specialists
+  match: proxy
+  note: OEWS has no product-manager occupation. Project Management Specialists coordinate projects, not products, and are likely to read lower than product management pay in software companies.
+unit: annual
+employment: 138960
+points:
+  p10: 57460
+  p25: 74810
+  p50: 98440
+  p75: 129370
+  p90: 162780
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS480000000000013108201
+    - OEUS480000000000013108211
+    - OEUS480000000000013108212
+    - OEUS480000000000013108213
+    - OEUS480000000000013108214
+    - OEUS480000000000013108215
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

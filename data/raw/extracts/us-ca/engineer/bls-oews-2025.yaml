@@ -1,0 +1,34 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Software Developers (15-1252), California
+  url: https://www.bls.gov/oes/current/oes_ca.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, California, all industries, annual wages; employment 284390
+role: engineer
+location: us-ca
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1252
+  title: Software Developers
+  match: direct
+unit: annual
+employment: 284390
+points:
+  p10: 105060
+  p25: 136990
+  p50: 174410
+  p75: 216670
+  p90: 272670
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS060000000000015125201
+    - OEUS060000000000015125211
+    - OEUS060000000000015125212
+    - OEUS060000000000015125213
+    - OEUS060000000000015125214
+    - OEUS060000000000015125215
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

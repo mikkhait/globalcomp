@@ -1,0 +1,1847 @@
+[
+  {
+    "status": "REQUEST_SUCCEEDED",
+    "responseTime": 49,
+    "message": [],
+    "Results": {
+      "series": [
+        {
+          "seriesID": "OEUS060000000000015125201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "284390",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "105060",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "136990",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "174410",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "216670",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "272670",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124301",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "6210",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124311",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "101200",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124312",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "132880",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124313",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "170160",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124314",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "203130",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124315",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "227900",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124401",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "26170",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124411",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "72400",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124412",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "88680",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124413",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "106440",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124414",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "134190",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015124415",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "166730",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000013108201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "114380",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000013108211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "69180",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000013108212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "85620",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000013108213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "120910",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000013108214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "155850",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000013108215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "188560",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125501",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "27090",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "REQUEST_SUCCEEDED",
+    "responseTime": 106,
+    "message": [],
+    "Results": {
+      "series": [
+        {
+          "seriesID": "OEUS060000000000015125511",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "68090",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125512",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "91600",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125513",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "136110",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125514",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "191960",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS060000000000015125515",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "219750",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "113510",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "97430",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "127160",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "166180",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "205540",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "224590",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124301",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "3850",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124311",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "82540",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124312",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "100550",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124313",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "141350",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124314",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "180280",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124315",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "216550",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124401",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "18220",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124411",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "69930",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124412",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "83630",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124413",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "105810",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124414",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "134390",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015124415",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "166810",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000013108201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "68020",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000013108211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "74580",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "REQUEST_SUCCEEDED",
+    "responseTime": 59,
+    "message": [],
+    "Results": {
+      "series": [
+        {
+          "seriesID": "OEUS360000000000013108212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "91660",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000013108213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "121040",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000013108214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "160220",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000013108215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "192160",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125501",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "16560",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125511",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "63960",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125512",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "94620",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125513",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "120990",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125514",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "167590",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS360000000000015125515",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "204510",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "163880",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "82600",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "103350",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "132150",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "162530",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "183680",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124301",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "8270",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124311",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "92890",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124312",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "127070",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124313",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "151370",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124314",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "165470",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124315",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "200390",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124401",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "34840",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124411",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "63650",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124412",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "79570",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "REQUEST_SUCCEEDED",
+    "responseTime": 75,
+    "message": [],
+    "Results": {
+      "series": [
+        {
+          "seriesID": "OEUS480000000000015124413",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "101240",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124414",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "128140",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015124415",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "155430",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000013108201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "138960",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000013108211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "57460",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000013108212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "74810",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000013108213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "98440",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000013108214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "129370",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000013108215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "162780",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125501",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "5910",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125511",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "59290",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125512",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "78480",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125513",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "102650",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125514",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "138430",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS480000000000015125515",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "168620",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "107030",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "96810",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "132290",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "166540",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "211860",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "255350",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124301",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "2990",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124311",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "101970",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124312",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "101970",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124313",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "128760",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "status": "REQUEST_SUCCEEDED",
+    "responseTime": 46,
+    "message": [],
+    "Results": {
+      "series": [
+        {
+          "seriesID": "OEUS530000000000015124314",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "160910",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124315",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "195590",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124401",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "8600",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124411",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "67500",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124412",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "82800",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124413",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "103910",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124414",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "127740",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015124415",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "154620",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000013108201",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "36240",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000013108211",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "74750",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000013108212",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "92830",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000013108213",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "124160",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000013108214",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "162490",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000013108215",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "202120",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125501",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "11580",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125511",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "60580",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125512",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "75570",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125513",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "130480",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125514",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "170400",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "seriesID": "OEUS530000000000015125515",
+          "data": [
+            {
+              "year": "2025",
+              "period": "A01",
+              "periodName": "Annual",
+              "latest": "true",
+              "value": "217290",
+              "footnotes": [
+                {}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,34 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Software Developers (15-1252), Washington
+  url: https://www.bls.gov/oes/current/oes_wa.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, Washington, all industries, annual wages; employment 107030
+role: engineer
+location: us-wa
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 15-1252
+  title: Software Developers
+  match: direct
+unit: annual
+employment: 107030
+points:
+  p10: 96810
+  p25: 132290
+  p50: 166540
+  p75: 211860
+  p90: 255350
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS530000000000015125201
+    - OEUS530000000000015125211
+    - OEUS530000000000015125212
+    - OEUS530000000000015125213
+    - OEUS530000000000015125214
+    - OEUS530000000000015125215
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

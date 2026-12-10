@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Project Management Specialists (13-1082), New York
+  url: https://www.bls.gov/oes/current/oes_ny.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, New York, all industries, annual wages; employment 68020
+role: pm
+location: us-ny
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 13-1082
+  title: Project Management Specialists
+  match: proxy
+  note: OEWS has no product-manager occupation. Project Management Specialists coordinate projects, not products, and are likely to read lower than product management pay in software companies.
+unit: annual
+employment: 68020
+points:
+  p10: 74580
+  p25: 91660
+  p50: 121040
+  p75: 160220
+  p90: 192160
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS360000000000013108201
+    - OEUS360000000000013108211
+    - OEUS360000000000013108212
+    - OEUS360000000000013108213
+    - OEUS360000000000013108214
+    - OEUS360000000000013108215
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.

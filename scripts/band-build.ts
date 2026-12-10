@@ -33,6 +33,7 @@ import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
 import { stringify } from "yaml";
+import { PercentileExtractSchema, type PercentileExtract } from "../src/data/rawSchema";
 import { BandSetSchema, type BandSet } from "../src/data/schema";
 import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type BandKey, type LevelId, type LocationId, type RoleId } from "../src/data/ids";
 
@@ -73,11 +74,10 @@ interface RawExtract {
   data: Array<{ level: string; salary: number }>;
 }
 
-export function loadExtracts(): Map<string, RawExtract[]> {
-  const map = new Map<string, RawExtract[]>();
+/** Every YAML file under the raw dir, parsed, as [path-derived key, parsed]. */
+function* rawFiles(): Generator<unknown> {
   const rawDir = getRawDir();
-  if (!statSync(rawDir, { throwIfNoEntry: false })?.isDirectory()) return map;
-
+  if (!statSync(rawDir, { throwIfNoEntry: false })?.isDirectory()) return;
   for (const locDir of readdirSync(rawDir)) {
     const locPath = join(rawDir, locDir);
     if (!statSync(locPath).isDirectory()) continue;
@@ -85,14 +85,38 @@ export function loadExtracts(): Map<string, RawExtract[]> {
       const rolePath = join(locPath, roleDir);
       if (!statSync(rolePath).isDirectory()) continue;
       for (const file of readdirSync(rolePath)) {
-        if (!file.endsWith(".yaml")) continue;
-        const raw = parse(readFileSync(join(rolePath, file), "utf8")) as RawExtract;
-        const key = `${raw.role}/${raw.location}`;
-        const arr = map.get(key) ?? [];
-        arr.push(raw);
-        map.set(key, arr);
+        if (file.endsWith(".yaml")) yield parse(readFileSync(join(rolePath, file), "utf8"));
       }
     }
+  }
+}
+
+const isPercentiles = (raw: unknown): boolean => (raw as { kind?: string } | null)?.kind === "percentiles";
+
+/** Observation extracts: raw per-level salaries, the only input buildBand reads. */
+export function loadExtracts(): Map<string, RawExtract[]> {
+  const map = new Map<string, RawExtract[]>();
+  for (const raw of rawFiles()) {
+    if (isPercentiles(raw)) continue;
+    const ext = raw as RawExtract;
+    const key = `${ext.role}/${ext.location}`;
+    map.set(key, [...(map.get(key) ?? []), ext]);
+  }
+  return map;
+}
+
+/**
+ * Published-percentile extracts (e.g. BLS OEWS): audited raw data that describes
+ * a whole occupation, not levels. Loading them changes no band; turning them
+ * into level bands is a separate, reviewed step.
+ */
+export function loadPercentileExtracts(): Map<string, PercentileExtract[]> {
+  const map = new Map<string, PercentileExtract[]>();
+  for (const raw of rawFiles()) {
+    if (!isPercentiles(raw)) continue;
+    const ext = PercentileExtractSchema.parse(raw);
+    const key = `${ext.role}/${ext.location}`;
+    map.set(key, [...(map.get(key) ?? []), ext]);
   }
   return map;
 }

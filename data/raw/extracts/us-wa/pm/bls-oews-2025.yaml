@@ -1,0 +1,35 @@
+kind: percentiles
+source:
+  name: BLS OEWS May 2025 — Project Management Specialists (13-1082), Washington
+  url: https://www.bls.gov/oes/current/oes_wa.htm
+  asOf: 2025-05-01
+  verified: true
+  sample: OEWS May 2025 estimates, Washington, all industries, annual wages; employment 36240
+role: pm
+location: us-wa
+currency: USD
+occupation:
+  system: SOC 2018
+  code: 13-1082
+  title: Project Management Specialists
+  match: proxy
+  note: OEWS has no product-manager occupation. Project Management Specialists coordinate projects, not products, and are likely to read lower than product management pay in software companies.
+unit: annual
+employment: 36240
+points:
+  p10: 74750
+  p25: 92830
+  p50: 124160
+  p75: 162490
+  p90: 202120
+retrieval:
+  method: BLS Public Data API v1 (https://api.bls.gov/publicAPI/v1/timeseries/data/), annual series
+  seriesIds:
+    - OEUS530000000000013108201
+    - OEUS530000000000013108211
+    - OEUS530000000000013108212
+    - OEUS530000000000013108213
+    - OEUS530000000000013108214
+    - OEUS530000000000013108215
+  retrievedOn: 2026-12-10
+  notice: BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
