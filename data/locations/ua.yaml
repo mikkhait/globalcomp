@@ -22,6 +22,10 @@ overhead:
     asOf: 2026-12-01
     verified: false
 notes: Currency converted to USD for Ukraine using November 2025 FX. Ranges reflect fast refresh (~3%) with Djinni 30-day market thresholds as reference.
+
+taxComponents:
+  - ua
+
 models:
   fop:
     taxComponents: [ua-fop]

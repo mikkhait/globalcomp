@@ -485,7 +485,11 @@ function BandChart(props: { role: RoleId; location: LocationId; selected?: Level
   );
 }
 
-const REAL_TAX: LocationId[] = ["us-ca", "us-ny", "us-tx", "us-wa", "ca-bc", "uk"];
+/** "A, B and C" from display names; the part after the em dash, so "United States — California" reads "California". */
+function nameList(ids: LocationId[]): string {
+  const names = ids.map((id) => compiled.locations[id].name.split(" — ").at(-1)!);
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
 
 function About() {
   const seen = new Map<string, { name: string; url?: string; asOf: string; components: Set<string> }>();
@@ -499,8 +503,9 @@ function About() {
     }
   }
   const taxSources = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
-  const flat = LOCATION_IDS.filter((id) => !REAL_TAX.includes(id));
-  const flatRate = compiled.rules[flat[0] ?? "de"]?.[0];
+  const itemised = LOCATION_IDS.filter((id) => compiled.locations[id].taxComponents);
+  const flat = LOCATION_IDS.filter((id) => !compiled.locations[id].taxComponents);
+  const flatRate = flat.length > 0 ? compiled.rules[flat[0]!]?.[0] : undefined;
   const bandSource = compiled.bands["engineer/us-ca"]?.sources[0];
   const colSource = compiled.locations[LOCATION_IDS[0] ?? "us-ca"]?.costOfLiving.source;
   return (
@@ -529,7 +534,7 @@ function About() {
       </div>
 
       <h2>Where the tax rules come from</h2>
-      <p>California, New York, Texas, Washington, British Columbia and the UK use the official rate tables. Each table is dated and switches automatically when a new one takes effect.</p>
+      <p>{nameList(itemised)} use the official rate tables. Each table is dated and switches automatically when a new one takes effect.</p>
       <table>
         <thead>
           <tr>
@@ -555,10 +560,12 @@ function About() {
           <strong>Salary bands are indicative.</strong> They come from the tool's earlier dataset{bandSource ? ` (as of ${bandSource.asOf})` : ""} and have not yet been
           re-sourced from public market data. Use them as a starting point, not a market quote.
         </li>
-        <li>
-          <strong>Six locations use flat rates.</strong> Germany, Spain, Poland, Lithuania, Slovakia and Ukraine apply a single income-tax and social-security percentage
-          {flatRate ? ` (last reviewed ${flatRate.source.asOf})` : ""} instead of full brackets.
-        </li>
+        {flat.length > 0 && (
+          <li>
+            <strong>{flat.length === 1 ? "One location uses flat rates." : `${flat.length} locations use flat rates.`}</strong> {nameList(flat)} apply a single income-tax and
+            social-security percentage{flatRate ? ` (last reviewed ${flatRate.source.asOf})` : ""} instead of full brackets.
+          </li>
+        )}
         <li>
           <strong>Cost of living and overhead are estimates.</strong>
           {colSource ? `Last reviewed ${colSource.asOf}. ` : ""}Cost-of-living figures are monthly; overhead is a flat monthly amount per location.
@@ -576,7 +583,7 @@ function About() {
       <p>Some costs depend on the individual employer and are not calculated, such as experience-rated unemployment insurance and per-employer allowances. Where that applies, the role cost screen lists it under the breakdown.</p>
 
       <h2>Release notes</h2>
-      <p>December 2026 — Line-by-line tax for California, New York, Texas, Washington, British Columbia and the UK; comparison across 12 locations in USD; salary brackets and role expectations.</p>
+      <p>December 2026 — Line-by-line tax for {nameList(itemised)}; comparison across 12 locations in USD; salary brackets and role expectations.</p>
     </main>
   );
 }

@@ -22,3 +22,6 @@ overhead:
     asOf: 2026-12-01
     verified: false
 notes: Some employers include 13th month pay; Berlin/Munich trend higher. Fast refresh (~3%) and November 2025 exchange rates applied.
+
+taxComponents:
+  - de
