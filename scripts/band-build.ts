@@ -28,7 +28,7 @@
  *   tsx scripts/band-build.ts --role engineer --location us-ca  # one cell
  *   tsx scripts/band-build.ts --check       # validate, no write
  */
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { parse } from "yaml";
@@ -42,15 +42,9 @@ let RAW_DIR_OVERRIDE: string | null = null;
 export function setRawDirOverride(dir: string | null) { RAW_DIR_OVERRIDE = dir; }
 export function getRawDir(): string { return RAW_DIR_OVERRIDE ?? RAW_DIR; }
 const BANDS_DIR = join(ROOT, "data/bands");
-
-const { values } = parseArgs({
-  options: {
-    check: { type: "boolean" },
-    role: { type: "string" },
-    location: { type: "string" },
-    list: { type: "boolean" },
-  },
-});
+let BANDS_DIR_OVERRIDE: string | null = null;
+export function setBandsDirOverride(dir: string | null) { BANDS_DIR_OVERRIDE = dir; }
+export function getBandsDir(): string { return BANDS_DIR_OVERRIDE ?? BANDS_DIR; }
 
 function percentile(sorted: number[], p: number): number {
   if (sorted.length === 0) throw new Error("empty array");
@@ -73,6 +67,8 @@ interface RawExtract {
   source: { name: string; url?: string; asOf: string; sample?: string; verified: boolean };
   role: RoleId;
   location: LocationId;
+  /** ISO-4217 code of the salaries in `data`. Defaults to USD. */
+  currency?: string;
   levelMap: Record<string, LevelId>;
   data: Array<{ level: string; salary: number }>;
 }
@@ -82,7 +78,7 @@ export function loadExtracts(): Map<string, RawExtract[]> {
   const rawDir = getRawDir();
   if (!statSync(rawDir, { throwIfNoEntry: false })?.isDirectory()) return map;
 
-  for (const locDir of readdirSync(RAW_DIR)) {
+  for (const locDir of readdirSync(rawDir)) {
     const locPath = join(rawDir, locDir);
     if (!statSync(locPath).isDirectory()) continue;
     for (const roleDir of readdirSync(locPath)) {
@@ -101,21 +97,64 @@ export function loadExtracts(): Map<string, RawExtract[]> {
   return map;
 }
 
+/** Verified sources "agree" when, at every level, the highest P50 is at most 15% above the lowest. */
+const AGREEMENT = 1.15;
+
+function levelP50s(ext: RawExtract): Partial<Record<LevelId, number>> {
+  const byLevel: Partial<Record<LevelId, number[]>> = {};
+  for (const d of ext.data) {
+    const lvl = ext.levelMap[d.level];
+    if (!lvl) continue;
+    (byLevel[lvl] ??= []).push(d.salary);
+  }
+  const out: Partial<Record<LevelId, number>> = {};
+  for (const lvl of LEVEL_IDS) {
+    const vals = byLevel[lvl];
+    if (vals && vals.length > 0) out[lvl] = computePoints(vals).p50;
+  }
+  return out;
+}
+
+function confidenceOf(verified: RawExtract[]): BandSet["confidence"] {
+  if (verified.length === 0) return "unverified";
+  if (verified.length === 1) return "medium";
+  const perSource = verified.map(levelP50s);
+  for (const lvl of LEVEL_IDS) {
+    const vals = perSource.map((p) => p[lvl]).filter((v): v is number => v !== undefined);
+    if (vals.length < verified.length) return "medium"; // a source does not cover this level
+    if (Math.max(...vals) > Math.min(...vals) * AGREEMENT) return "medium";
+  }
+  return "high";
+}
+
 export function buildBand(extracts: RawExtract[], role: RoleId, location: LocationId): BandSet {
+  const cell = extracts.filter((e) => e.role === role && e.location === location);
+  for (const e of cell) {
+    if (!e.source.verified && !/unverified/i.test(e.source.name)) {
+      throw new Error(`${role}/${location}: source "${e.source.name}" is unverified but its name does not say so`);
+    }
+  }
+  // Unverified observations never feed a band that also has verified data: the
+  // numbers would carry a verified label they have not earned.
+  const verified = cell.filter((e) => e.source.verified);
+  const used = verified.length > 0 ? verified : cell;
+
+  const currencies = new Set(used.map((e) => e.currency ?? "USD"));
+  if (currencies.size > 1) {
+    throw new Error(`${role}/${location}: extracts disagree on currency (${[...currencies].join(", ")})`);
+  }
+  const currency = [...currencies][0] ?? "USD";
+
   const byLevel: Record<LevelId, number[]> = {} as any;
   const sources: BandSet["sources"] = [];
-  let currency = "USD";
-
-  for (const ext of extracts) {
-    if (ext.role !== role || ext.location !== location) continue;
-    const src = {
+  for (const ext of used) {
+    sources.push({
       name: ext.source.name,
       url: ext.source.url,
       asOf: ext.source.asOf,
       verified: ext.source.verified,
       sample: ext.source.sample,
-    };
-    sources.push(src);
+    });
     for (const d of ext.data) {
       const lvl = ext.levelMap[d.level];
       if (!lvl) continue;
@@ -128,47 +167,91 @@ export function buildBand(extracts: RawExtract[], role: RoleId, location: Locati
   const levels: BandSet["levels"] = {} as any;
   for (const lvl of LEVEL_IDS) {
     const vals = byLevel[lvl];
-    const vals2 = vals;
-    if (!vals2 || vals2.length === 0) {
+    if (!vals || vals.length === 0) {
       throw new Error(`no data for ${role}/${location}/${lvl} in any extract`);
     }
     levels[lvl] = computePoints(vals);
   }
-
-  let confidence: BandSet["confidence"] = "low";
-  const srcCount = sources.filter((s) => s.verified).length;
-  if (srcCount >= 2) confidence = "high";
-  else if (srcCount === 1) confidence = "medium";
 
   return {
     role,
     location,
     currency,
     levels,
-    confidence,
+    confidence: confidenceOf(verified),
     sources,
-    levelMapping: JSON.stringify(Object.fromEntries(
-      extracts.flatMap((e) => Object.entries(e.levelMap)),
-    )),
+    levelMapping: JSON.stringify(Object.fromEntries(used.flatMap((e) => Object.entries(e.levelMap)))),
   };
 }
 
-function writeBand(band: BandSet, checkOnly: boolean): void {
-  const path = join(BANDS_DIR, band.role, `${band.location}.yaml`);
-  const rel = relative(ROOT, path);
-  if (checkOnly) {
-    console.log(`[check] would write ${rel}`);
-    return;
+export function bandPath(role: string, location: string): string {
+  return join(getBandsDir(), role, `${location}.yaml`);
+}
+
+export function renderBand(band: BandSet): string {
+  return stringify(band, { lineWidth: 0, aliasDuplicateObjects: false });
+}
+
+/** One line per level whose P50 moved, plus confidence, so a rewrite of a published number is never silent. */
+export function describeChange(before: BandSet, after: BandSet): string[] {
+  const key = `${after.role}/${after.location}`;
+  const lines: string[] = [];
+  for (const lvl of LEVEL_IDS) {
+    const a = before.levels[lvl]?.p50;
+    const b = after.levels[lvl]?.p50;
+    if (a === undefined || b === undefined || a === b) continue;
+    const pct = ((b - a) / a) * 100;
+    lines.push(`${key} ${lvl} p50 ${a} -> ${b} (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%)`);
   }
+  if (before.confidence !== after.confidence) {
+    lines.push(`${key} confidence ${before.confidence} -> ${after.confidence}`);
+  }
+  return lines;
+}
+
+function readCommitted(role: string, location: string): BandSet | null {
+  const path = bandPath(role, location);
+  if (!statSync(path, { throwIfNoEntry: false })?.isFile()) return null;
+  return BandSetSchema.parse(parse(readFileSync(path, "utf8")));
+}
+
+/** Cells that have raw extracts but whose committed band file is missing or is not what the extracts build to. */
+export function checkDrift(extracts: Map<string, RawExtract[]>): string[] {
+  const drift: string[] = [];
+  for (const [key, arr] of [...extracts].sort(([a], [b]) => a.localeCompare(b))) {
+    const [role, location] = key.split("/") as [RoleId, LocationId];
+    const path = bandPath(role, location);
+    if (!statSync(path, { throwIfNoEntry: false })?.isFile()) {
+      drift.push(`${key}: no committed band file`);
+      continue;
+    }
+    const want = renderBand(buildBand(arr, role, location));
+    if (readFileSync(path, "utf8") !== want) drift.push(`${key}: committed band differs from the extracts`);
+  }
+  return drift;
+}
+
+function writeBand(band: BandSet): void {
+  const path = bandPath(band.role, band.location);
+  const rel = relative(ROOT, path);
+  const before = readCommitted(band.role, band.location);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, stringify(band, { lineWidth: 0, aliasDuplicateObjects: false }));
+  writeFileSync(path, renderBand(band));
   console.log(`wrote ${rel}`);
+  if (before) for (const line of describeChange(before, band)) console.log(`  changed: ${line}`);
 }
 
 async function main(): Promise<void> {
-  const checkOnly = values.check ?? false;
+  const { values } = parseArgs({
+    options: {
+      check: { type: "boolean" },
+      role: { type: "string" },
+      location: { type: "string" },
+      list: { type: "boolean" },
+    },
+  });
+  const extracts = loadExtracts();
   if (values.list) {
-    const extracts = loadExtracts();
     for (const [key, arr] of extracts) {
       console.log(`${key}: ${arr.length} extract(s)`);
       for (const e of arr) console.log(`  - ${e.source.name} (${e.source.asOf})`);
@@ -176,30 +259,37 @@ async function main(): Promise<void> {
     return;
   }
 
-  const extracts = loadExtracts();
   if (extracts.size === 0) {
-    console.error("no raw extracts found under data/raw/extracts/");
-    process.exit(1);
-  }
-
-  if (values.role && values.location) {
-    const key = `${values.role}/${values.location}`;
-    const arr = extracts.get(key);
-    if (!arr) {
-      console.error(`no extracts for ${key}`);
-      process.exit(1);
-    }
-    const band = buildBand(arr, values.role as RoleId, values.location as LocationId);
-    BandSetSchema.parse(band);
-    writeBand(band, checkOnly);
+    // No extracts means nothing to build or drift from; the live bands are untouched.
+    console.log("no raw extracts under data/raw/extracts/ — nothing to build");
     return;
   }
 
+  if (values.check) {
+    for (const [key, arr] of extracts) {
+      const [role, location] = key.split("/") as [RoleId, LocationId];
+      BandSetSchema.parse(buildBand(arr, role, location));
+    }
+    const drift = checkDrift(extracts);
+    if (drift.length > 0) {
+      for (const d of drift) console.error(`drift: ${d}`);
+      process.exit(1);
+    }
+    console.log(`band-build check OK: ${extracts.size} cell(s) match their extracts`);
+    return;
+  }
+
+  const wanted = values.role && values.location ? `${values.role}/${values.location}` : null;
+  if (wanted && !extracts.has(wanted)) {
+    console.error(`no extracts for ${wanted}`);
+    process.exit(1);
+  }
   for (const [key, arr] of extracts) {
+    if (wanted && key !== wanted) continue;
     const [role, location] = key.split("/") as [RoleId, LocationId];
     const band = buildBand(arr, role, location);
     BandSetSchema.parse(band);
-    writeBand(band, checkOnly);
+    writeBand(band);
   }
 }
 

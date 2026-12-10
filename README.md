@@ -39,7 +39,7 @@ Dockerfile, nginx.conf, deploy.sh   # static hosting on Cloud Run
 
 ## Data
 
-Every value in `data/` carries a source with a date and a `verified` flag. Salary bands are built from raw public extracts under `data/raw/extracts/` by `npx tsx scripts/band-build.ts` (`--check` validates without writing). The data tests enforce P25 ≤ P50 ≤ P75, a dated source on every band, level-monotonic P50 (two known UK exceptions are registered in `tests/data/bands.test.ts`), and that anything unverified says so in its source name.
+Every value in `data/` carries a source with a date and a `verified` flag. Salary bands are built from raw public extracts under `data/raw/extracts/` by `npx tsx scripts/band-build.ts`; a write prints every P50 and confidence change against the committed band, and `--check` exits 1 if a committed band differs from what its extracts build to. Confidence follows the fair-pay definition: `high` = two or more verified sources agree within 15% at every P50, `medium` = one verified source or sources that disagree, `unverified` = no verified source. Unverified observations never feed a band that also has verified data. The data tests enforce P25 ≤ P50 ≤ P75, a dated source on every band, level-monotonic P50 (two known UK exceptions are registered in `tests/data/bands.test.ts`), and that anything unverified says so in its source name.
 
 ## Employment models
 
