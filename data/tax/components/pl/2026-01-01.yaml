@@ -1,0 +1,39 @@
+component: pl
+kind: pl
+effectiveFrom: "2026-01-01"
+expectedNextFrom: "2027-01-01"
+source:
+  name: "Ustawa o PIT (art. 27, 22, 30h); ZUS contribution rules; Monitor Polski 2025 poz. 1206 (30x ceiling)"
+  url: "https://www.podatki.gov.pl/podatki-firmowe/pit/informacje-podstawowe/co-jest-opodatkowane/rozliczenie-dochodow-opodatkowanych-skala-podatkowa"
+  asOf: "2026-12-08"
+  verified: true
+notes: >-
+  Employee on an umowa o prace, single, no children, standard cost of revenue (250 PLN/month, same town), no PPK, annual liability.
+  PIT: 12 % minus kwota zmniejszajaca 3,600 up to 120,000; 10,800 + 32 % above (art. 27 ust. 1, podatki.gov.pl page above); KUP 250/month, 3,000/year
+  (art. 22 ust. 2 pkt 1, ISAP Dz.U. 2026 poz. 592); solidarity levy 4 % of income over 1,000,000 after KUP and social contributions
+  (art. 30h ust. 1-2). Tax base and tax round to whole PLN (Ordynacja podatkowa art. 63 par. 1). Health contribution (9 % of gross minus employee social)
+  is not deductible from PIT. Social: employee pension 9.76 %, disability 1.5 %, sickness 2.45 %; employer pension 9.76 %, disability 6.5 %
+  (ZUS https://www.zus.pl/documents/10182/167567/Zasady%2Bustalania%2Bpws%2Bpracownik%C3%B3w.pdf); pension and disability stop at the 30x ceiling
+  282,600 (Monitor Polski 2025 poz. 1206), sickness/health/accident/FP/FS/FGSP have no ceiling. Employer accident insurance: 1.67 % up to 9 insured (small),
+  0.67 % for section J "Informacja i komunikacja" from 10 insured (established) - ZUS accident guide, stan 1.1.2026
+  https://www.zus.pl/documents/10182/167567/poradnik_wypadkowe.pdf (an individual ZUS-set rate may differ). Labour Fund 1.00 %
+  (https://www.zus.pl/pracujacy/fundusze-pozaubezpieczeniowe/fp), Solidarity Fund 1.45 %, FGSP 0.10 %. Not modelled: PPK (employee may opt out).
+  No official calculator reachable (MF wage calculator did not respond on 2026-12-08); goldens are hand arithmetic from the statute.
+params:
+  tax:
+    threshold: 120000
+    lowRate: 0.12
+    highRate: 0.32
+    reduction: 3600
+    costOfRevenue: { monthly: 250, annualMax: 3000 }
+    solidarityLevy: { rate: 0.04, threshold: 1000000 }
+  contributions:
+    pension: { employee: 0.0976, employer: 0.0976 }
+    disability: { employee: 0.015, employer: 0.065 }
+    sicknessEmployee: 0.0245
+    healthRate: 0.09
+    ceiling: 282600
+    accident: { small: 0.0167, established: 0.0067 }
+    labourFund: 0.01
+    solidarityFund: 0.0145
+    fgsp: 0.001

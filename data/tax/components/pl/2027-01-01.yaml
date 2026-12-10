@@ -1,0 +1,32 @@
+component: pl
+kind: pl
+effectiveFrom: "2027-01-01"
+expectedNextFrom: "2028-01-01"
+source:
+  name: "Monitor Polski 2026 poz. 1098 (2027 ceiling); other 2027 values carried from 2026 - unverified"
+  url: "https://dziennikustaw.gov.pl/M2026000109801.pdf"
+  asOf: "2026-12-08"
+  verified: false
+notes: >-
+  2027 ceiling 300,990 (30 x forecast average wage 10,033) is official: Obwieszczenie MRPiPS of 2026-11-03, Monitor Polski 2026 poz. 1098.
+  Everything else is carried from 2026 and is unverified: the PIT scale is unchanged in force (the Sejm's 2027 amendment - 130,000 threshold,
+  24 % band, levy 5 % - was vetoed by the President, Sejm print 3418; not law); the 2027 Labour Fund, Solidarity Fund and FGSP rates appear only in the
+  2027 budget bill (druk 3150, passed by the Sejm, not confirmed enacted); the 2027 accident-rate table (valid from 1 April 2027) is not published.
+params:
+  tax:
+    threshold: 120000
+    lowRate: 0.12
+    highRate: 0.32
+    reduction: 3600
+    costOfRevenue: { monthly: 250, annualMax: 3000 }
+    solidarityLevy: { rate: 0.04, threshold: 1000000 }
+  contributions:
+    pension: { employee: 0.0976, employer: 0.0976 }
+    disability: { employee: 0.015, employer: 0.065 }
+    sicknessEmployee: 0.0245
+    healthRate: 0.09
+    ceiling: 300990
+    accident: { small: 0.0167, established: 0.0067 }
+    labourFund: 0.01
+    solidarityFund: 0.0145
+    fgsp: 0.001
