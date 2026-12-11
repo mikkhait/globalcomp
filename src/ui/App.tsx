@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import compiled from "virtual:dataset";
 import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type ModelId, type RoleId } from "../data/ids";
-import type { ComponentRuleSet } from "../data/schema";
+import type { BandSet, ComponentRuleSet } from "../data/schema";
 import { compute, hydrateDataset, todayLocal, toMajor, type BandPoint, type Result } from "../engine/browser";
-import { bandRows } from "./bands";
+import { bandRows, confidenceCounts, confidenceTag, sourcedBands } from "./bands";
 import { money, pct } from "./format";
 import { toUsd } from "./fx";
 import { resolveInitial } from "./initial";
@@ -197,7 +197,7 @@ function RoleCost(props: {
           <div class="hero-meta">
             {model !== "employee" && <span class="tag">{MODEL_LABEL[model]}</span>}
             <span>Band {result.value.band.point.toUpperCase()}</span>
-            {result.value.band.confidence === "unverified" && <span class="tag">Indicative band</span>}
+            <span class="tag">{confidenceTag(result.value.band.confidence)}</span>
           </div>
         </section>
       )}
@@ -503,7 +503,11 @@ function About() {
   const itemised = LOCATION_IDS.filter((id) => compiled.locations[id].taxComponents);
   const flat = LOCATION_IDS.filter((id) => !compiled.locations[id].taxComponents);
   const flatRate = flat.length > 0 ? compiled.rules[flat[0]!]?.[0] : undefined;
-  const bandSource = compiled.bands["engineer/us-ca"]?.sources[0];
+  const allBands = Object.values(compiled.bands) as BandSet[];
+  const counts = confidenceCounts(allBands);
+  const totalBands = allBands.length;
+  const sourced = sourcedBands(allBands);
+  const bandSource = allBands.find((b) => b.confidence === "unverified")?.sources[0];
   const colSource = compiled.locations[LOCATION_IDS[0] ?? "us-ca"]?.costOfLiving.source;
   return (
     <main class="about">
@@ -530,6 +534,42 @@ function About() {
         </div>
       </div>
 
+      {sourced.length > 0 && (
+        <>
+          <h2>Where the salary bands come from</h2>
+          <p>
+            These bands have been re-sourced from public data. {totalBands - sourced.length} others are still earlier estimates. Each band shows its confidence;
+            "Low confidence" means the public data describes a whole occupation, not a level, so the split into L2–L6 is an assumption.
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>Band</th>
+                <th>Source</th>
+                <th>As of</th>
+                <th>Confidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sourced.map((b) => (
+                <tr key={`${b.role}/${b.location}`}>
+                  <td>{ROLE_LABEL[b.role as RoleId]} · {compiled.locations[b.location as LocationId].name}</td>
+                  <td>
+                    {b.sources[0]!.url ? <a href={b.sources[0]!.url} target="_blank" rel="noreferrer">{b.sources[0]!.name}</a> : b.sources[0]!.name}
+                  </td>
+                  <td>{b.sources[0]!.asOf}</td>
+                  <td>{confidenceTag(b.confidence)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {[...new Set(sourced.map((b) => b.sources[0]!.sample).filter((x): x is string => Boolean(x)))].map((sample) => (
+            <p class="muted" key={sample}>{sample}</p>
+          ))}
+          <p class="muted">{[...new Set(sourced.map((b) => b.levelMapping).filter((x): x is string => Boolean(x)))].join(" ")}</p>
+        </>
+      )}
+
       <h2>Where the tax rules come from</h2>
       <p>{nameList(itemised)} use the official rate tables. Each table is dated and switches automatically when a new one takes effect.</p>
       <table>
@@ -554,8 +594,12 @@ function About() {
       <h2>What is simplified</h2>
       <ul>
         <li>
-          <strong>Salary bands are indicative.</strong> They come from the tool's earlier dataset{bandSource ? ` (as of ${bandSource.asOf})` : ""} and have not yet been
-          re-sourced from public market data. Use them as a starting point, not a market quote.
+          <strong>Salary bands are indicative.</strong>{" "}
+          {counts.unverified > 0
+            ? `${counts.unverified} of ${totalBands} bands come from the tool's earlier dataset${bandSource ? ` (as of ${bandSource.asOf})` : ""} and have not yet been re-sourced from public market data; they are labelled "Indicative band".`
+            : "Every band is sourced from public data."}
+          {counts.low > 0 && ` ${counts.low} are built from public wage statistics for a whole occupation, with the split into levels assumed (see the band's source for the method); they are labelled "Low confidence".`}
+          {" "}Use them as a starting point, not a market quote.
         </li>
         {flat.length > 0 && (
           <li>

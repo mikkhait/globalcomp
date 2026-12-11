@@ -1,0 +1,31 @@
+# How an occupation-wide wage distribution is cut into L2..L6 bands.
+#
+# PROPOSED, NOT APPROVED. Needs a product decision (Gena/Michael): the public
+# sources that are confirmed usable (BLS OEWS, ONS, Statistics Canada, Destatis)
+# publish pay for a whole occupation, never by seniority level. Any mapping of
+# L2..L6 onto that distribution is an assumption; this file is the assumption,
+# in one place, so it can be read, changed or rejected without touching code.
+#
+# Positions are percentiles of the occupation's distribution (allowed range
+# P10..P90, the published points; no extrapolation). Each level is a 15-point
+# slice centred at P20/P35/P50/P65/P80, adjacent slices abut (L2 P75 = L3 P25),
+# which is the shape the earlier estimates had. L4 sits on the median.
+#
+# includeProxy: false keeps a role on its existing band when the only public data is a
+# proxy occupation (OEWS has no DevOps, data-engineer or product-manager occupation).
+# Building them anyway moves devOps/pm bands down 30-48%, which is a measure of how far
+# the proxy is from the role, not of the market.
+#
+# appliesTo lists the locations whose committed bands are built from this model.
+# A location with raw percentile extracts but not listed here keeps its band.
+name: occupation-slices-v1
+description: Five abutting 15-point slices of the occupation's wage distribution, centred P20/P35/P50/P65/P80.
+includeProxy: false
+appliesTo:
+  - us-ca
+levels:
+  L2: { p25: 12.5, p50: 20, p75: 27.5 }
+  L3: { p25: 27.5, p50: 35, p75: 42.5 }
+  L4: { p25: 42.5, p50: 50, p75: 57.5 }
+  L5: { p25: 57.5, p50: 65, p75: 72.5 }
+  L6: { p25: 72.5, p50: 80, p75: 87.5 }

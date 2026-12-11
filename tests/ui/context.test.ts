@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandRows } from "../../src/ui/bands";
+import { bandRows, confidenceCounts, confidenceTag, sourcedBands } from "../../src/ui/bands";
 import { toUsd } from "../../src/ui/fx";
 
 describe("bandRows", () => {
@@ -23,5 +23,33 @@ describe("toUsd", () => {
   });
   it("multiplies by USD-per-unit", () => {
     expect(toUsd(100, "EUR", fx)).toBeCloseTo(109.07);
+  });
+});
+
+describe("confidenceTag", () => {
+  it("names every confidence plainly, so a low band is never shown without a flag", () => {
+    expect(confidenceTag("unverified")).toBe("Indicative band");
+    expect(confidenceTag("low")).toBe("Low confidence");
+    expect(confidenceTag("medium")).toBe("Medium confidence");
+    expect(confidenceTag("high")).toBe("High confidence");
+  });
+});
+
+describe("confidenceCounts", () => {
+  it("counts bands by confidence", () => {
+    expect(confidenceCounts([{ confidence: "low" }, { confidence: "unverified" }, { confidence: "low" }])).toEqual({
+      unverified: 1,
+      low: 2,
+      medium: 0,
+      high: 0,
+    });
+  });
+});
+
+describe("sourcedBands", () => {
+  it("keeps only bands that have been re-sourced, in role/location order", () => {
+    const b = (role: string, location: string, confidence: "unverified" | "low") => ({ role, location, confidence });
+    const out = sourcedBands([b("pm", "us-ca", "unverified"), b("engineer", "us-ca", "low"), b("designer", "us-ca", "low")]);
+    expect(out.map((x) => `${x.role}/${x.location}`)).toEqual(["designer/us-ca", "engineer/us-ca"]);
   });
 });

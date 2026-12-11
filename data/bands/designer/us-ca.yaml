@@ -1,29 +1,32 @@
 role: designer
 location: us-ca
 currency: USD
-confidence: unverified
-sources:
-  - name: earlier estimate — unverified
-    asOf: 2026-12-01
-    verified: false
 levels:
   L2:
-    p25: 82400
-    p50: 97850
-    p75: 113300
+    p25: 72008
+    p50: 83763
+    p75: 96051
   L3:
-    p25: 113300
-    p50: 133900
-    p75: 154500
+    p25: 96051
+    p50: 109404
+    p75: 122757
   L4:
-    p25: 144200
-    p50: 164800
-    p75: 185400
+    p25: 122757
+    p50: 136110
+    p75: 152865
   L5:
-    p25: 164800
-    p50: 190550
-    p75: 216300
+    p25: 152865
+    p50: 169620
+    p75: 186375
   L6:
-    p25: 195700
-    p50: 226600
-    p75: 257500
+    p25: 186375
+    p50: 201223
+    p75: 215118
+confidence: low
+sources:
+  - name: Derived from BLS OEWS May 2025 — Web and Digital Interface Designers (15-1255), California
+    url: https://www.bls.gov/oes/current/oes_ca.htm
+    asOf: 2025-05-01
+    verified: true
+    sample: OEWS May 2025 estimates, California, all industries, annual wages; employment 27090; retrieved 2026-12-10; level bands are slices of the whole-occupation distribution (model occupation-slices-v1). BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
+levelMapping: "Model occupation-slices-v1: the source has no seniority levels, so each level is an assumed slice of the occupation's wage distribution (percentiles L2=P12.5–P27.5, L3=P27.5–P42.5, L4=P42.5–P57.5, L5=P57.5–P72.5, L6=P72.5–P87.5), interpolated between the published P10/P25/P50/P75/P90."
