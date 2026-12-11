@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import compiled from "virtual:dataset";
-import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type RoleId } from "../data/ids";
+import { LEVEL_IDS, LOCATION_IDS, ROLE_IDS, type LevelId, type LocationId, type ModelId, type RoleId } from "../data/ids";
 import type { BandSet, ComponentRuleSet } from "../data/schema";
 import { compute, hydrateDataset, todayLocal, toMajor, type BandPoint, type Result } from "../engine/browser";
 import { bandRows, confidenceCounts, confidenceTag, sourcedBands } from "./bands";
 import { money, pct } from "./format";
 import { toUsd } from "./fx";
+import { resolveInitial } from "./initial";
+import { Lines } from "./Lines";
+import { MODEL_LABEL, applyPatch, modelsFor, resultCopy } from "./models";
+import { OverheadPanel, formatOverhead, parseOverheadText } from "./Overhead";
 import { parseSearch, toSearch, type Screen, type UiState } from "./url";
 
 const ds = hydrateDataset(compiled);
@@ -40,14 +44,7 @@ function loadInitial(): UiState {
   } catch {
     stored = {};
   }
-  const url = parseSearch(window.location.search);
-  return {
-    screen: url.screen ?? stored.screen ?? "role",
-    role: url.role ?? stored.role,
-    level: url.level ?? stored.level,
-    location: url.location ?? stored.location,
-    bandPoint: url.bandPoint ?? stored.bandPoint ?? "p50",
-  };
+  return resolveInitial(parseSearch(window.location.search), stored, ds.locations);
 }
 
 export function App() {
@@ -55,12 +52,27 @@ export function App() {
   const [gross, setGross] = useState("");
   const [bonus, setBonus] = useState("0");
   const [size, setSize] = useState<"small" | "established">("established");
+  // The override box keeps what was typed ("85." mid-entry, or an invalid "-5"); state keeps only a usable number.
+  const [overheadText, setOverheadText] = useState(() => formatOverhead(state.overheadMonthly));
 
   useEffect(() => {
     localStorage.setItem(STORE, JSON.stringify(state));
     const qs = toSearch(state);
     if (window.location.search !== qs) history.replaceState(null, "", qs);
   }, [state]);
+
+  useEffect(() => {
+    // The override changed from outside the box (location switch dropped it, "Use location figure"): follow it.
+    const p = parseOverheadText(overheadText);
+    if ((p.kind === "ok" ? p.value : undefined) !== state.overheadMonthly) setOverheadText(formatOverhead(state.overheadMonthly));
+  }, [state.overheadMonthly]);
+
+  const onOverheadText = (text: string) => {
+    setOverheadText(text);
+    const p = parseOverheadText(text);
+    // An invalid entry is not an override: the location's own figure stays in force until the box holds a number.
+    setState((s) => applyPatch(s, { overheadMonthly: p.kind === "ok" ? p.value : undefined }, ds.locations));
+  };
 
   const result = useMemo(() => {
     if (!state.role || !state.level || !state.location) return { ok: false as const, error: null as string | null };
@@ -71,11 +83,12 @@ export function App() {
           location: state.location,
           role: state.role,
           level: state.level,
-          model: "employee",
+          model: state.model ?? "employee",
           date: todayLocal(),
           bandPoint: custom === undefined ? (state.bandPoint ?? "p50") : undefined,
           gross: custom,
           bonusPct: Number(bonus) || 0,
+          overheadMonthly: state.overheadMonthly,
           employerSize: size,
         },
         ds,
@@ -85,9 +98,9 @@ export function App() {
       const msg = e instanceof Error ? e.message : String(e);
       return { ok: false as const, error: msg };
     }
-  }, [state.role, state.level, state.location, state.bandPoint, gross, bonus, size]);
+  }, [state.role, state.level, state.location, state.bandPoint, state.model, state.overheadMonthly, gross, bonus, size]);
 
-  const set = (patch: Partial<UiState>) => setState((s) => ({ ...s, ...patch }));
+  const set = (patch: Partial<UiState>) => setState((s) => applyPatch(s, patch, ds.locations));
 
   return (
     <div class="app">
@@ -104,7 +117,7 @@ export function App() {
       </header>
 
       {state.screen === "role" && (
-        <RoleCost state={state} set={set} result={result} gross={gross} setGross={setGross} bonus={bonus} setBonus={setBonus} size={size} setSize={setSize} />
+        <RoleCost state={state} set={set} result={result} overheadText={overheadText} onOverheadText={onOverheadText} gross={gross} setGross={setGross} bonus={bonus} setBonus={setBonus} size={size} setSize={setSize} />
       )}
       {state.screen === "compare" && <Compare state={state} set={set} />}
       {state.screen === "about" && <About />}
@@ -118,11 +131,13 @@ function Chips<T extends string>(props: {
   options: { id: T; label: string; extra?: string }[];
   onChange: (id: T) => void;
   kind: "chip" | "seg";
+  /** Longer labels (e.g. "FOP (group 3)") get wider cells so they stay on one line. */
+  wide?: boolean;
 }) {
   return (
     <div class="chip-fieldset" role="group" aria-label={props.label}>
       <div class="form-label">{props.label}</div>
-      <div class={props.kind === "seg" ? "seg-control" : "chip-grid"} role="radiogroup" aria-label={props.label}>
+      <div class={props.kind === "seg" ? "seg-control" : props.wide ? "chip-grid wide" : "chip-grid"} role="radiogroup" aria-label={props.label}>
         {props.options.map((o) => (
           <button
             type="button"
@@ -143,6 +158,8 @@ function RoleCost(props: {
   state: UiState;
   set: (p: Partial<UiState>) => void;
   result: { ok: true; value: Result } | { ok: false; error: string | null };
+  overheadText: string;
+  onOverheadText: (s: string) => void;
   gross: string;
   setGross: (s: string) => void;
   bonus: string;
@@ -151,6 +168,9 @@ function RoleCost(props: {
   setSize: (s: "small" | "established") => void;
 }) {
   const { state, set, result } = props;
+  const offered = modelsFor(state.location ? ds.locations.get(state.location) : undefined);
+  const model = state.model ?? "employee";
+  const copy = resultCopy(model);
   const locOrder = ["us-ca", "us-ny", "us-tx", "us-wa", "ca-bc", "uk", "de", "es", "pl", "lt", "sk", "ua"] as LocationId[];
   const picker = (
     <>
@@ -169,12 +189,13 @@ function RoleCost(props: {
     <main class="role-cost">
       {result.ok && (
         <section class="hero-card" aria-live="polite">
-          <div class="hero-label">Annual cost to the company</div>
+          <div class="hero-label">{copy.heroLabel}</div>
           <div class="hero-value">{money(toMajor(result.value.employer.totalCost), result.value.currency)}</div>
           <div class="hero-sub">
-            Take-home <strong>{money(toMajor(result.value.employee.net), result.value.currency)}</strong> · effective tax {pct(result.value.employee.effectiveRate)}
+            {copy.takeHomeLabel} <strong>{money(toMajor(result.value.employee.net), result.value.currency)}</strong> · effective tax {pct(result.value.employee.effectiveRate)}
           </div>
           <div class="hero-meta">
+            {model !== "employee" && <span class="tag">{MODEL_LABEL[model]}</span>}
             <span>Band {result.value.band.point.toUpperCase()}</span>
             <span class="tag">{confidenceTag(result.value.band.confidence)}</span>
           </div>
@@ -191,6 +212,10 @@ function RoleCost(props: {
         </details>
       ) : (
         picker
+      )}
+
+      {offered.length > 1 && (
+        <Chips label="Employment model" kind="chip" wide value={model} onChange={(m: ModelId) => set({ model: m })} options={offered.map((id) => ({ id, label: MODEL_LABEL[id] }))} />
       )}
 
       {result.ok && (
@@ -224,8 +249,21 @@ function RoleCost(props: {
           {state.role && state.location && (
             <BandChart role={state.role} location={state.location} selected={state.level} currency={result.value.band.currency} />
           )}
-          <Lines title="Employee" result={result.value} />
-          <Lines title="Employer" result={result.value} employer />
+          <Lines title={copy.taxTitle} result={result.value} />
+          <Lines title={copy.companyTitle} result={result.value} employer />
+          {state.location && (
+            <OverheadPanel
+              locationOverhead={ds.locations.get(state.location)!.overhead}
+              override={state.overheadMonthly}
+              line={result.value.employer.overhead}
+              resultCurrency={result.value.currency}
+              contractor={model !== "employee"}
+              text={props.overheadText}
+              onText={props.onOverheadText}
+              onClear={() => props.onOverheadText("")}
+            />
+          )}
+          {result.value.notModelled.length > 0 && copy.assumptionsTitle && <h2>{copy.assumptionsTitle}</h2>}
           {result.value.notModelled.length > 0 && (
             <ul class="notes">
               {result.value.notModelled.map((n) => (
@@ -241,48 +279,6 @@ function RoleCost(props: {
   );
 }
 
-function Lines(props: { title: string; result: Result; employer?: boolean }) {
-  const { result } = props;
-  const rows = props.employer
-    ? [...result.employer.contributions, result.employer.overhead]
-    : [...result.employee.incomeTax, ...result.employee.social];
-  return (
-    <section>
-      <h2>{props.title}</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Line</th>
-            <th>Amount</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((l) => (
-            <tr key={l.id}>
-              <td>{l.label}</td>
-              <td>{money(toMajor(l.amount), result.currency)}</td>
-              <td>
-                <time>{l.source.asOf}</time>
-                {l.source.url ? (
-                  <>
-                    {" "}
-                    <a href={l.source.url} target="_blank" rel="noreferrer">
-                      source
-                    </a>
-                  </>
-                ) : (
-                  <span class="muted"> {l.source.name}</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
-}
-
 function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) {
   const { state, set } = props;
   if (!state.role || !state.level) {
@@ -291,6 +287,7 @@ function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) 
   const fx = ds.fx.usdPerUnit as Record<string, number>;
   const rows = LOCATION_IDS.map((location) => {
     try {
+      // Compare is employee-only on purpose: a contractor in one location against employees in the rest is not like for like.
       const r = compute(
         { location, role: state.role!, level: state.level!, model: "employee", date: todayLocal(), bandPoint: state.bandPoint ?? "p50" },
         ds,
@@ -311,7 +308,7 @@ function Compare(props: { state: UiState; set: (p: Partial<UiState>) => void }) 
   return (
     <main>
       <p>
-        {ROLE_LABEL[state.role]} {state.level} at {(state.bandPoint ?? "p50").toUpperCase()} · amounts in USD
+        {ROLE_LABEL[state.role]} {state.level} at {(state.bandPoint ?? "p50").toUpperCase()} · employee model in every location · amounts in USD
       </p>
       <table>
         <thead>
@@ -615,8 +612,8 @@ function About() {
           {colSource ? `Last reviewed ${colSource.asOf}. ` : ""}Cost-of-living figures are monthly; overhead is a flat monthly amount per location.
         </li>
         <li>
-          <strong>One personal situation is assumed.</strong> Single filer, standard deduction, employee on payroll. Contractor arrangements, dependants and other
-          deductions are not modelled.
+          <strong>One personal situation is assumed.</strong> Single filer, standard deduction, employee on payroll. Where a contractor model is offered (Poland B2B,
+          Ukraine FOP) it assumes no deductible business expenses, standard contributions and VAT passed through. Dependants and other deductions are not modelled.
         </li>
         <li>
           <strong>Exchange rates are a snapshot.</strong> {ds.fx.month}, from {ds.fx.sources.map((s) => s.name.split(" — ")[0]).join(" and ")}.

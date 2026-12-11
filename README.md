@@ -43,7 +43,7 @@ Every value in `data/` carries a source with a date and a `verified` flag. Salar
 
 ## Employment models
 
-`Scenario.model` is `employee` (everywhere), `b2b` (Poland: JDG on the 19% flat tax, standard ZUS, 4.9% health) or `fop` (Ukraine: group 3, 5% single tax, ESV at the minimum, 1% military levy). A contractor model is listed under `models:` in the location file and points at its own component chain in `data/tax/components/`. For these models the invoice is the company's whole cost (no employer lines, no overhead) and the take-home is the contractor's after their own taxes. The assumptions the numbers rest on (zero deductible expenses, standard contributions, VAT passed through) come back in `Result.notModelled`. FOP group 3 is refused above its annual revenue limit (`MODEL_NOT_APPLICABLE`). The generic cost-only `contractor` model is not built.
+`Scenario.model` is `employee` (everywhere), `b2b` (Poland: JDG on the 19% flat tax, standard ZUS, 4.9% health) or `fop` (Ukraine: group 3, 5% single tax, ESV at the minimum, 1% military levy). A contractor model is listed under `models:` in the location file and points at its own component chain in `data/tax/components/`. For these models the invoice is the company's whole cost (no employer lines, no overhead) and the take-home is the contractor's after their own taxes. The assumptions the numbers rest on (zero deductible expenses, standard contributions, VAT passed through) come back in `Result.notModelled`. FOP group 3 is refused above its annual revenue limit (`MODEL_NOT_APPLICABLE`). The generic cost-only `contractor` model is not built. On the Role cost screen an **Employment model** control appears only where a location lists a contractor model (Poland, Ukraine); it defaults to employee, is carried in the URL as `model=` (omitted for employee), and resets to employee when the location changes to one without it. Compare stays employee-only.
 
 ## FX
 
@@ -52,3 +52,5 @@ Every value in `data/` carries a source with a date and a `verified` flag. Salar
 ## Deploy
 
 `deploy.sh` builds the image and deploys it to Cloud Run (`khait-personal`, `us-west1`). Pull requests are gated by `.github/workflows/ci.yml`: typecheck, `data:check`, tests and the production build.
+
+The Role cost screen also has an **Overhead** panel under the employer cost table: the location's own monthly figure, the override (if any) and the figure in use, side by side. Typing a monthly amount in USD (the overhead currency, the unit of `Scenario.overheadMonthly`) overrides it; the engine labels the line "user override" and the UI always prints it as unverified. The override is carried in the URL as `overhead=` (omitted when there is none), and switching location drops it: it was a figure for the place it was set on. Contractor models carry no overhead, so the box is disabled there and a saved override is kept for the employee view. Compare uses each location's own figure.
