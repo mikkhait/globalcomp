@@ -52,3 +52,5 @@ Every value in `data/` carries a source with a date and a `verified` flag. Salar
 ## Deploy
 
 `deploy.sh` builds the image and deploys it to Cloud Run (`khait-personal`, `us-west1`). Pull requests are gated by `.github/workflows/ci.yml`: typecheck, `data:check`, tests and the production build.
+
+The Role cost screen also has an **Overhead** panel under the employer cost table: the location's own monthly figure, the override (if any) and the figure in use, side by side. Typing a monthly amount in USD (the overhead currency, the unit of `Scenario.overheadMonthly`) overrides it; the engine labels the line "user override" and the UI always prints it as unverified. The override is carried in the URL as `overhead=` (omitted when there is none), and switching location drops it: it was a figure for the place it was set on. Contractor models carry no overhead, so the box is disabled there and a saved override is kept for the employee view. Compare uses each location's own figure.
