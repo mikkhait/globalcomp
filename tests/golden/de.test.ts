@@ -20,7 +20,8 @@
 import { describe, expect, it } from "vitest";
 import { tariff, type DeParams } from "../../src/engine/jurisdictions/de";
 import { ScenarioError } from "../../src/engine/types";
-import { ds, run } from "./helpers";
+import { toMinor } from "../../src/engine/money";
+import { ds, netMinor, run, withBonus } from "./helpers";
 
 const DE = ["de"];
 
@@ -133,5 +134,106 @@ describe("de effective dating", () => {
   });
   it("has no rules before 2026", () => {
     expect(() => run(DE, 80000, "2025-12-31")).toThrow(ScenarioError);
+  });
+});
+
+/**
+ * Bonus (design spec section 5). Lohnsteuer and Solidaritaetszuschlag are the BMF calculator's own results for 2026
+ * (same inputs as the header: Steuerklasse 1, 0 Kinderfreibetraege, no Kirchensteuer, gesetzliche RV/AloV/KV, Zusatzbeitragssatz
+ * 2,90 %, Pflegeversicherung mit Zuschlag; Jahresbruttolohn = base plus bonus; run 2026-12-10):
+ *   127,462.50 -> 34,727 / 1,710.86;  115,875 -> 29,860 / 1,131.69;  104,500 -> 25,083 / 563.22;
+ *   95,000 -> 21,343 / 118.16;  71,500 -> 12,723 / 0;  65,000 -> 10,772 / 0.
+ * Social contributions are the statutory rates and ceilings written as arithmetic (see header). The bonus is part of the
+ * annual Bruttolohn; it is taxed at the ordinary tariff and counts against the Beitragsbemessungsgrenzen. The model spreads pay
+ * evenly over the year, so a bonus paid in a single month (where the monthly ceilings and the BMF "sonstige Bezuege" annual
+ * method would apply) is not modelled; the annual liability on the full-year basis is what is pinned here.
+ *
+ * Plain engineer L4 at P50: base EUR 115,875 + 10 % bonus 11,587.50 = EUR 127,462.50. Both are above every ceiling, so the bonus
+ * adds no social contribution (RV/AV at 101,400: 9.3 % -> 9,430.20, 1.3 % -> 1,318.20; KV 8.75 % × 69,750 = 6,103.13; PV
+ * 2.4 % × 69,750 = 1,674) and is taxed in the 42 % zone: 34,727 − 29,860 = 4,867 = 42 % × 11,587.50 (4,866.75, floored tariff).
+ *
+ * Bonus across the RV/AV ceiling: base EUR 95,000 + 10 % = EUR 104,500. RV 9.3 % × 101,400 = 9,430.20 (base 9.3 % × 95,000 = 8,835),
+ * AV 1,318.20 (base 1,235), Insolvenzgeldumlage 0.15 % × 101,400 = 152.10 (base 142.50); KV and PV are at their ceiling at both.
+ *
+ * Bonus across the KV/PV ceiling: base EUR 65,000 + 10 % = EUR 71,500. KV 8.75 % × 69,750 = 6,103.13 (base 8.75 % × 65,000 = 5,687.50),
+ * PV 2.4 % × 69,750 = 1,674 (base 1,560), employer PV 1.8 % × 69,750 = 1,255.50 (base 1,170); RV 9.3 % × 71,500 = 6,649.50,
+ * AV 1.3 % × 71,500 = 929.50 (base 6,045 and 845).
+ */
+describe("de 2026 — 10 % bonus on an L4 P50 base of EUR 115,875", () => {
+  const D = "2026-06-01";
+
+  it("the bonus is added to annual gross and the take-home is gross minus the hand-worked chain", () => {
+    const b = withBonus("de", 115875, 10, D);
+    expect(b.gross).toBe(toMinor(127462.5));
+    expect(b.employee.net).toBe(netMinor(127462.5, [34727, 1710.86, 9430.2, 1318.2, 6103.13, 1674]));
+  });
+
+  it("Lohnsteuer and Soli match the BMF calculator; the bonus is taxed in the 42 % zone, not at a bonus rate", () => {
+    const r = run(DE, 127462.5, D);
+    expect(r.amt("de-income-tax")).toBe(34727);
+    expect(r.amt("de-solidarity")).toBe(1710.86);
+    const r0 = run(DE, 115875, D);
+    expect(r0.amt("de-income-tax")).toBe(29860);
+    expect(r0.amt("de-solidarity")).toBe(1131.69);
+    expect(Math.abs(r.amt("de-income-tax") - r0.amt("de-income-tax") - 0.42 * 11587.5)).toBeLessThan(1);
+  });
+
+  it("every contribution is at its ceiling, so the bonus adds none", () => {
+    const r = run(DE, 127462.5, D);
+    const r0 = run(DE, 115875, D);
+    expect(r.amt("de-pension")).toBe(9430.2);
+    expect(r.amt("de-unemployment")).toBe(1318.2);
+    expect(r.amt("de-health")).toBe(6103.13);
+    expect(r.amt("de-care")).toBe(1674);
+    expect(r.amt("de-pension-employer")).toBe(9430.2);
+    expect(r.amt("de-unemployment-employer")).toBe(1318.2);
+    expect(r.amt("de-health-employer")).toBe(6103.13);
+    expect(r.amt("de-care-employer")).toBe(1255.5);
+    expect(r.amt("de-insolvency-levy")).toBe(152.1);
+    for (const id of ["de-pension", "de-unemployment", "de-health", "de-care", "de-insolvency-levy"]) expect(r.amt(id)).toBe(r0.amt(id));
+  });
+});
+
+describe("de 2026 — 10 % bonus that crosses a contribution ceiling", () => {
+  const D = "2026-06-01";
+
+  it("EUR 95,000 + 10 % = 104,500: pension and unemployment reach the 101,400 ceiling", () => {
+    const b = withBonus("de", 95000, 10, D);
+    expect(b.gross).toBe(toMinor(104500));
+    expect(b.employee.net).toBe(netMinor(104500, [25083, 563.22, 9430.2, 1318.2, 6103.13, 1674]));
+    const r = run(DE, 104500, D);
+    const r0 = run(DE, 95000, D);
+    expect(r0.amt("de-income-tax")).toBe(21343);
+    expect(r0.amt("de-solidarity")).toBe(118.16);
+    expect(r.amt("de-income-tax")).toBe(25083);
+    expect(r.amt("de-solidarity")).toBe(563.22);
+    expect(r0.amt("de-pension")).toBe(8835);
+    expect(r.amt("de-pension")).toBe(9430.2);
+    expect(r0.amt("de-unemployment")).toBe(1235);
+    expect(r.amt("de-unemployment")).toBe(1318.2);
+    expect(r0.amt("de-insolvency-levy")).toBe(142.5);
+    expect(r.amt("de-insolvency-levy")).toBe(152.1);
+    expect(r.amt("de-health")).toBe(r0.amt("de-health"));
+    expect(r.amt("de-care")).toBe(r0.amt("de-care"));
+  });
+
+  it("EUR 65,000 + 10 % = 71,500: health and care reach the 69,750 ceiling while pension keeps growing", () => {
+    const b = withBonus("de", 65000, 10, D);
+    expect(b.gross).toBe(toMinor(71500));
+    expect(b.employee.net).toBe(netMinor(71500, [12723, 0, 6649.5, 929.5, 6103.13, 1674]));
+    const r = run(DE, 71500, D);
+    const r0 = run(DE, 65000, D);
+    expect(r0.amt("de-income-tax")).toBe(10772);
+    expect(r.amt("de-income-tax")).toBe(12723);
+    expect(r.has("de-solidarity") ? r.amt("de-solidarity") : 0).toBe(0);
+    expect(r0.amt("de-health")).toBe(5687.5);
+    expect(r.amt("de-health")).toBe(6103.13);
+    expect(r0.amt("de-care")).toBe(1560);
+    expect(r.amt("de-care")).toBe(1674);
+    expect(r0.amt("de-care-employer")).toBe(1170);
+    expect(r.amt("de-care-employer")).toBe(1255.5);
+    expect(r0.amt("de-pension")).toBe(6045);
+    expect(r.amt("de-pension")).toBe(6649.5);
+    expect(r.amt("de-unemployment")).toBe(929.5);
   });
 });
