@@ -21,9 +21,15 @@ export const MODEL_LABEL: Record<ModelId, string> = {
  * Apply a change to the scenario state and make the model consistent with the location: a model the
  * location does not list (or an unknown stored value, or no location yet) becomes "employee". This is
  * the one place that rule lives, so switching location, loading a link and restoring storage agree.
+ *
+ * The overhead override follows the same shape: it is a figure for the location it was set on, so a patch that
+ * moves to a different location drops it, unless the same patch sets one explicitly.
  */
 export function applyPatch(state: UiState, patch: Partial<UiState>, locations: ReadonlyMap<LocationId, LocationModels>): UiState {
   const next = { ...state, ...patch };
+  if (patch.location !== undefined && patch.location !== state.location && !("overheadMonthly" in patch)) {
+    next.overheadMonthly = undefined;
+  }
   const offered = modelsFor(next.location ? locations.get(next.location) : undefined);
   const wanted = next.model ?? "employee";
   return { ...next, model: offered.includes(wanted) ? wanted : "employee" };

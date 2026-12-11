@@ -80,6 +80,20 @@ body { margin: 0; }
   border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem; font: inherit;
 }
 
+.overhead { margin: 1.25rem 0 0; }
+.overhead-figures { margin: 0.25rem 0 0.75rem; display: grid; gap: 0.35rem; }
+.overhead-figures > div { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 0.35rem; }
+.overhead-figures dt { color: var(--muted); font-size: 0.85rem; }
+.overhead-figures dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.overhead-used dd { font-weight: 600; }
+.overhead label { display: block; margin: 0.5rem 0; font-size: 0.9rem; }
+.overhead input {
+  width: 100%; min-height: 44px; margin-top: 0.25rem; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem; font: inherit;
+}
+.overhead input[aria-invalid="true"] { border-color: var(--err); }
+.overhead input:disabled { opacity: 0.55; }
+
 h2 {
   font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   font-size: 1.25rem; font-weight: 600; margin: 2rem 0 0.5rem; letter-spacing: -0.01em;

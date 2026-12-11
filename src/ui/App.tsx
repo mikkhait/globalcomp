@@ -6,7 +6,10 @@ import { compute, hydrateDataset, todayLocal, toMajor, type BandPoint, type Resu
 import { bandRows } from "./bands";
 import { money, pct } from "./format";
 import { toUsd } from "./fx";
-import { applyPatch, MODEL_LABEL, modelsFor, resultCopy } from "./models";
+import { resolveInitial } from "./initial";
+import { Lines } from "./Lines";
+import { MODEL_LABEL, applyPatch, modelsFor, resultCopy } from "./models";
+import { OverheadPanel, formatOverhead, parseOverheadText } from "./Overhead";
 import { parseSearch, toSearch, type Screen, type UiState } from "./url";
 
 const ds = hydrateDataset(compiled);
@@ -41,22 +44,7 @@ function loadInitial(): UiState {
   } catch {
     stored = {};
   }
-  const url = parseSearch(window.location.search);
-  // A link that names a location owns the model too: a stored contractor model must not leak onto it.
-  const location = url.location ?? stored.location;
-  const model = url.location ? url.model : (url.model ?? stored.model);
-  return applyPatch(
-    {
-      screen: url.screen ?? stored.screen ?? "role",
-      role: url.role ?? stored.role,
-      level: url.level ?? stored.level,
-      location,
-      bandPoint: url.bandPoint ?? stored.bandPoint ?? "p50",
-      model,
-    },
-    {},
-    ds.locations,
-  );
+  return resolveInitial(parseSearch(window.location.search), stored, ds.locations);
 }
 
 export function App() {
@@ -64,12 +52,27 @@ export function App() {
   const [gross, setGross] = useState("");
   const [bonus, setBonus] = useState("0");
   const [size, setSize] = useState<"small" | "established">("established");
+  // The override box keeps what was typed ("85." mid-entry, or an invalid "-5"); state keeps only a usable number.
+  const [overheadText, setOverheadText] = useState(() => formatOverhead(state.overheadMonthly));
 
   useEffect(() => {
     localStorage.setItem(STORE, JSON.stringify(state));
     const qs = toSearch(state);
     if (window.location.search !== qs) history.replaceState(null, "", qs);
   }, [state]);
+
+  useEffect(() => {
+    // The override changed from outside the box (location switch dropped it, "Use location figure"): follow it.
+    const p = parseOverheadText(overheadText);
+    if ((p.kind === "ok" ? p.value : undefined) !== state.overheadMonthly) setOverheadText(formatOverhead(state.overheadMonthly));
+  }, [state.overheadMonthly]);
+
+  const onOverheadText = (text: string) => {
+    setOverheadText(text);
+    const p = parseOverheadText(text);
+    // An invalid entry is not an override: the location's own figure stays in force until the box holds a number.
+    setState((s) => applyPatch(s, { overheadMonthly: p.kind === "ok" ? p.value : undefined }, ds.locations));
+  };
 
   const result = useMemo(() => {
     if (!state.role || !state.level || !state.location) return { ok: false as const, error: null as string | null };
@@ -85,6 +88,7 @@ export function App() {
           bandPoint: custom === undefined ? (state.bandPoint ?? "p50") : undefined,
           gross: custom,
           bonusPct: Number(bonus) || 0,
+          overheadMonthly: state.overheadMonthly,
           employerSize: size,
         },
         ds,
@@ -94,7 +98,7 @@ export function App() {
       const msg = e instanceof Error ? e.message : String(e);
       return { ok: false as const, error: msg };
     }
-  }, [state.role, state.level, state.location, state.bandPoint, state.model, gross, bonus, size]);
+  }, [state.role, state.level, state.location, state.bandPoint, state.model, state.overheadMonthly, gross, bonus, size]);
 
   const set = (patch: Partial<UiState>) => setState((s) => applyPatch(s, patch, ds.locations));
 
@@ -113,7 +117,7 @@ export function App() {
       </header>
 
       {state.screen === "role" && (
-        <RoleCost state={state} set={set} result={result} gross={gross} setGross={setGross} bonus={bonus} setBonus={setBonus} size={size} setSize={setSize} />
+        <RoleCost state={state} set={set} result={result} overheadText={overheadText} onOverheadText={onOverheadText} gross={gross} setGross={setGross} bonus={bonus} setBonus={setBonus} size={size} setSize={setSize} />
       )}
       {state.screen === "compare" && <Compare state={state} set={set} />}
       {state.screen === "about" && <About />}
@@ -154,6 +158,8 @@ function RoleCost(props: {
   state: UiState;
   set: (p: Partial<UiState>) => void;
   result: { ok: true; value: Result } | { ok: false; error: string | null };
+  overheadText: string;
+  onOverheadText: (s: string) => void;
   gross: string;
   setGross: (s: string) => void;
   bonus: string;
@@ -245,6 +251,18 @@ function RoleCost(props: {
           )}
           <Lines title={copy.taxTitle} result={result.value} />
           <Lines title={copy.companyTitle} result={result.value} employer />
+          {state.location && (
+            <OverheadPanel
+              locationOverhead={ds.locations.get(state.location)!.overhead}
+              override={state.overheadMonthly}
+              line={result.value.employer.overhead}
+              resultCurrency={result.value.currency}
+              contractor={model !== "employee"}
+              text={props.overheadText}
+              onText={props.onOverheadText}
+              onClear={() => props.onOverheadText("")}
+            />
+          )}
           {result.value.notModelled.length > 0 && copy.assumptionsTitle && <h2>{copy.assumptionsTitle}</h2>}
           {result.value.notModelled.length > 0 && (
             <ul class="notes">
@@ -258,48 +276,6 @@ function RoleCost(props: {
         </>
       )}
     </main>
-  );
-}
-
-function Lines(props: { title: string; result: Result; employer?: boolean }) {
-  const { result } = props;
-  const rows = props.employer
-    ? [...result.employer.contributions, result.employer.overhead]
-    : [...result.employee.incomeTax, ...result.employee.social];
-  return (
-    <section>
-      <h2>{props.title}</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Line</th>
-            <th>Amount</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((l) => (
-            <tr key={l.id}>
-              <td>{l.label}</td>
-              <td>{money(toMajor(l.amount), result.currency)}</td>
-              <td>
-                <time>{l.source.asOf}</time>
-                {l.source.url ? (
-                  <>
-                    {" "}
-                    <a href={l.source.url} target="_blank" rel="noreferrer">
-                      source
-                    </a>
-                  </>
-                ) : (
-                  <span class="muted"> {l.source.name}</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
   );
 }
 
