@@ -18,7 +18,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { ScenarioError } from "../../src/engine/types";
-import { run } from "./helpers";
+import { toMinor } from "../../src/engine/money";
+import { netMinor, run, withBonus } from "./helpers";
 
 const PL = ["pl"];
 
@@ -113,5 +114,86 @@ describe("pl 2027", () => {
   });
   it("is flagged stale once 2028 is due", () => {
     expect(run(PL, 120000, "2028-01-01").stale.map((s) => s.component)).toEqual(["pl"]);
+  });
+});
+
+/**
+ * Bonus (design spec section 5), Poland, umowa o prace. Hand-worked from the statute written as arithmetic (see the header),
+ * by an independent Decimal calculation (no engine code). The bonus is part of the annual przychod: it is in the base of every
+ * contribution (pension and disability up to the 282,600 ceiling), reduces the tax base through the social contributions it
+ * adds, and is taxed on the same 12 % / 32 % scale. A one-off bonus is taxed in the month it is paid, but the annual liability
+ * is the same; the 30x ceiling is annual here.
+ *
+ * Plain engineer L4 at P50: base PLN 216,300 + 10 % bonus 21,630 = PLN 237,930, below the ceiling. Social 23,221.97 + 3,568.95 +
+ *  5,829.29 = 32,620.21; health 9 % × (237,930 − 32,620.21) = 18,477.88; tax base 237,930 − 3,000 − 32,620.21 = 202,309.79 → 202,310;
+ *  tax 10,800 + 32 % × (202,310 − 120,000) = 37,139.20 → 37,139. At base: social 29,654.73, base 183,645, tax 31,166, so the bonus adds
+ *  5,973 = 32 % × (21,630 − the extra 2,965.48 of contributions) = 5,972.6, rounded as the statute rounds the base and the tax.
+ *  Employer: pension 9.76 % = 23,221.97, disability 6.5 % = 15,465.45, accident 0.67 % = 1,594.13, Labour Fund 1 % = 2,379.30,
+ *  Solidarity Fund 1.45 % = 3,449.99, FGSP 0.10 % = 237.93.
+ *
+ * Bonus across the 282,600 ceiling: base PLN 260,000 + 10 % = PLN 286,000. Pension 9.76 % × 282,600 = 27,581.76 (base 9.76 % × 260,000 =
+ *  25,376) and disability 1.5 % × 282,600 = 4,239 (base 3,900) stop at the ceiling; sickness 2.45 % × 286,000 = 7,007 (base 6,370) and
+ *  health 9 % × (286,000 − 38,827.76) = 22,245.50 (base 20,191.86) do not. Tax base 286,000 − 3,000 − 38,827.76 = 244,172.24 → 244,172; tax
+ *  10,800 + 32 % × (244,172 − 120,000) = 50,535.04 → 50,535 (base: social 35,646, tax base 221,354, tax 43,233). Employer pension
+ *  27,581.76, disability 6.5 % × 282,600 = 18,369 (base 16,900), accident 0.67 % × 286,000 = 1,916.20, Labour Fund 1 % = 2,860.
+ */
+describe("pl 2026 — 10 % bonus on an L4 P50 base of PLN 216,300", () => {
+  const D = "2026-06-01";
+
+  it("the bonus is added to annual gross and the take-home is gross minus the hand-worked chain", () => {
+    const b = withBonus("pl", 216300, 10, D);
+    expect(b.gross).toBe(toMinor(237930));
+    expect(b.employee.net).toBe(netMinor(237930, [37139, 23221.97, 3568.95, 5829.29, 18477.88]));
+  });
+
+  it("the bonus is taxed on the ordinary 32 % scale, net of the contributions it adds", () => {
+    const r = run(PL, 237930, D);
+    const r0 = run(PL, 216300, D);
+    expect(r0.amt("pl-income-tax")).toBe(31166);
+    expect(r.amt("pl-income-tax")).toBe(37139);
+    expect(r.amt("pl-income-tax") - r0.amt("pl-income-tax")).toBe(5973);
+    expect(r.has("pl-solidarity-levy")).toBe(false);
+    expect(r.amt("pl-pension")).toBe(23221.97);
+    expect(r.amt("pl-disability")).toBe(3568.95);
+    expect(r.amt("pl-sickness")).toBe(5829.29);
+    expect(r.amt("pl-health")).toBe(18477.88);
+    expect(r0.amt("pl-health")).toBe(16798.07);
+  });
+
+  it("employer contributions on the whole bonus", () => {
+    const r = run(PL, 237930, D);
+    expect(r.amt("pl-pension-employer")).toBe(23221.97);
+    expect(r.amt("pl-disability-employer")).toBe(15465.45);
+    expect(r.amt("pl-accident")).toBe(1594.13);
+    expect(r.amt("pl-labour-fund")).toBe(2379.3);
+    expect(r.amt("pl-solidarity-fund")).toBe(3449.99);
+    expect(r.amt("pl-fgsp")).toBe(237.93);
+  });
+});
+
+describe("pl 2026 — 10 % bonus that crosses the 282,600 ceiling", () => {
+  const D = "2026-06-01";
+
+  it("PLN 260,000 + 10 % = 286,000: pension and disability stop at the ceiling; sickness, health and the funds do not", () => {
+    const b = withBonus("pl", 260000, 10, D);
+    expect(b.gross).toBe(toMinor(286000));
+    expect(b.employee.net).toBe(netMinor(286000, [50535, 27581.76, 4239, 7007, 22245.5]));
+    const r = run(PL, 286000, D);
+    const r0 = run(PL, 260000, D);
+    expect(r0.amt("pl-pension")).toBe(25376);
+    expect(r.amt("pl-pension")).toBe(27581.76);
+    expect(r0.amt("pl-disability")).toBe(3900);
+    expect(r.amt("pl-disability")).toBe(4239);
+    expect(r0.amt("pl-sickness")).toBe(6370);
+    expect(r.amt("pl-sickness")).toBe(7007);
+    expect(r0.amt("pl-health")).toBe(20191.86);
+    expect(r.amt("pl-health")).toBe(22245.5);
+    expect(r0.amt("pl-income-tax")).toBe(43233);
+    expect(r.amt("pl-income-tax")).toBe(50535);
+    expect(r.amt("pl-pension-employer")).toBe(27581.76);
+    expect(r0.amt("pl-disability-employer")).toBe(16900);
+    expect(r.amt("pl-disability-employer")).toBe(18369);
+    expect(r.amt("pl-accident")).toBe(1916.2);
+    expect(r.amt("pl-labour-fund")).toBe(2860);
   });
 });
