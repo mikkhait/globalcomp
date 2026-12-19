@@ -23,6 +23,9 @@ description: Five abutting 15-point slices of the occupation's wage distribution
 includeProxy: false
 appliesTo:
   - us-ca
+  - us-ny
+  - us-tx
+  - us-wa
 levels:
   L2: { p25: 12.5, p50: 20, p75: 27.5 }
   L3: { p25: 27.5, p50: 35, p75: 42.5 }
