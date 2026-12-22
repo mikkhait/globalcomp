@@ -1,0 +1,29 @@
+kind: percentiles
+source:
+  name: ONS ASHE 2026 provisional, Table 14.7a annual gross pay — Programmers and software development professionals (SOC 2020 2134), full-time employees, UK
+  url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14
+  asOf: 2026-04-05
+  verified: true
+  sample: ASHE 2026 provisional (released 2026-10-22), full-time employee jobs, United Kingdom, tax year ended 5 April 2026, employees on adult rates in the same job for more than a year; annual gross pay rounded to whole pounds; indicative job count 362 thousand
+role: engineer
+location: uk
+currency: GBP
+occupation:
+  system: SOC 2020
+  code: "2134"
+  title: Programmers and software development professionals
+  match: direct
+unit: annual
+employment: 362000
+points:
+  p10: 33352
+  p25: 43509
+  p50: 59863
+  p75: 82149
+  p90: 114051
+retrieval:
+  method: ONS dataset download (ashetable142026provisional.zip), workbook "PROV - Occupation  SOC20 (4) Table 14.7a   Annual pay - Gross 2026.xlsx", sheet "Full-Time"; stored unmodified under data/raw/api/
+  seriesIds:
+    - ASHE Table 14.7a / sheet Full-Time / SOC 2020 unit group 2134
+  retrievedOn: 2026-12-22
+  notice: "Source: Office for National Statistics, Annual Survey of Hours and Earnings (ASHE) Table 14, 2026 provisional. Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Adapted by GlobalComp (level bands are our slices of the occupation's distribution); not endorsed by the ONS."

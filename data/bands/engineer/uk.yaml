@@ -1,29 +1,32 @@
 role: engineer
 location: uk
 currency: GBP
-confidence: unverified
-sources:
-  - name: earlier estimate — unverified
-    asOf: 2026-12-01
-    verified: false
 levels:
   L2:
-    p25: 42230
-    p50: 46350
-    p75: 50470
+    p25: 35045
+    p50: 40123
+    p75: 45144
   L3:
-    p25: 50470
-    p50: 55105
-    p75: 59740
+    p25: 45144
+    p50: 50051
+    p75: 54957
   L4:
-    p25: 59740
-    p50: 63860
-    p75: 67980
+    p25: 54957
+    p50: 59863
+    p75: 66549
   L5:
-    p25: 70000
-    p50: 80000
-    p75: 90000
+    p25: 66549
+    p50: 73235
+    p75: 79920
   L6:
-    p25: 90000
-    p50: 105000
-    p75: 120000
+    p25: 79920
+    p50: 92783
+    p75: 108734
+confidence: low
+sources:
+  - name: Derived from ONS ASHE 2026 provisional, Table 14.7a annual gross pay — Programmers and software development professionals (SOC 2020 2134), full-time employees, UK
+    url: https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/datasets/occupation4digitsoc2010ashetable14
+    asOf: 2026-04-05
+    verified: true
+    sample: "ASHE 2026 provisional (released 2026-10-22), full-time employee jobs, United Kingdom, tax year ended 5 April 2026, employees on adult rates in the same job for more than a year; annual gross pay rounded to whole pounds; indicative job count 362 thousand; retrieved 2026-12-22; level bands are slices of the whole-occupation distribution (model occupation-slices-v1). Source: Office for National Statistics, Annual Survey of Hours and Earnings (ASHE) Table 14, 2026 provisional. Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Adapted by GlobalComp (level bands are our slices of the occupation's distribution); not endorsed by the ONS."
+levelMapping: "Model occupation-slices-v1: the source has no seniority levels, so each level is an assumed slice of the occupation's wage distribution (percentiles L2=P12.5–P27.5, L3=P27.5–P42.5, L4=P42.5–P57.5, L5=P57.5–P72.5, L6=P72.5–P87.5), interpolated between the published P10/P25/P50/P75/P90."
