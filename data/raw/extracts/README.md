@@ -9,8 +9,9 @@ how it was obtained, and a source that has not been checked is `verified: false`
 Two extract kinds:
 
 - **observations** (`data:` list of per-level salaries) — the only kind `band-build` turns into bands.
-- **percentiles** (`kind: percentiles`) — a statistics office's published P10–P90 for a whole occupation, e.g. BLS OEWS
-  (`scripts/bls-oews-fetch.ts`, unmodified API response in `data/raw/api/`). These land as audited raw data only; they
-  change no band until the level-mapping method is decided.
+- **percentiles** (`kind: percentiles`) — a statistics office's published P10–P90 for a whole occupation: BLS OEWS
+  (`scripts/bls-oews-fetch.ts`, unmodified API response in `data/raw/api/`) and ONS ASHE for the UK
+  (`scripts/ashe-fetch.ts`, unmodified ONS workbook in `data/raw/api/`). `band-build` turns them into bands only for
+  the locations `data/raw/level-model.yaml` lists in `appliesTo`; a point the source suppresses stops the build.
 
 Licence and terms of each candidate source: `docs/superpowers/research/2026-12-09-plan-3/sources.md`.
