@@ -1,10 +1,15 @@
 # How an occupation-wide wage distribution is cut into L2..L6 bands.
 #
-# PROPOSED, NOT APPROVED. Needs a product decision (Gena/Michael): the public
-# sources that are confirmed usable (BLS OEWS, ONS, Statistics Canada, Destatis)
-# publish pay for a whole occupation, never by seniority level. Any mapping of
-# L2..L6 onto that distribution is an assumption; this file is the assumption,
-# in one place, so it can be read, changed or rejected without touching code.
+# APPROVED for the locations listed under appliesTo. The slice mapping below was
+# approved by Michael on 2026-12-10 (us-ca) and 2026-12-18 (us-ny, us-tx, us-wa);
+# it was applied to uk by Gena on 2026-12-23 (PR #36), where Michael's separate
+# sign-off is not yet on record.
+#
+# The assumption itself does not go away. The public sources that are confirmed
+# usable (BLS OEWS, ONS, Statistics Canada, Destatis) publish pay for a whole
+# occupation, never by seniority level, so every band built from this model is an
+# assumption over an occupation distribution. This file is the assumption, in one
+# place, so it can be read, changed or rejected without touching code.
 #
 # Positions are percentiles of the occupation's distribution (allowed range
 # P10..P90, the published points; no extrapolation). Each level is a 15-point
