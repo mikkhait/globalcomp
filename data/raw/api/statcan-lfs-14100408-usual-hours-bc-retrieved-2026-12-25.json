@@ -1,0 +1,251 @@
+{
+  "source": {
+    "table": "14-10-0408-01",
+    "productId": 14100408,
+    "vector": "v1481235964",
+    "coordinate": "11.10.17.1",
+    "measure": "Average usual hours (main job)",
+    "geo": "British Columbia",
+    "occupation": "Professional occupations in applied sciences (except engineering) [212]",
+    "uom": "Hours",
+    "downloadUrl": "https://www150.statcan.gc.ca/n1/tbl/csv/14100408-eng.zip",
+    "zipSha256": "3218dc8d159d3fcd7a4c0e7271a3c19d6951fd81d4043b82686eff78c3ace637",
+    "retrievedOn": "2026-12-25"
+  },
+  "rows": [
+    {
+      "refDate": "1987",
+      "value": 39.9,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1988",
+      "value": 41.1,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1989",
+      "value": 42.3,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1990",
+      "value": 40.3,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1991",
+      "value": 39.5,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1992",
+      "value": 40.2,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1993",
+      "value": 41.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1994",
+      "value": 40.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1995",
+      "value": 38.9,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1996",
+      "value": 38.5,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1997",
+      "value": 38.7,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1998",
+      "value": 38.7,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "1999",
+      "value": 40.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2000",
+      "value": 40,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2001",
+      "value": 38.6,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2002",
+      "value": 38.1,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2003",
+      "value": 38.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2004",
+      "value": 38.9,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2005",
+      "value": 39.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2006",
+      "value": 38.9,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2007",
+      "value": 38.8,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2008",
+      "value": 38.8,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2009",
+      "value": 38.8,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2010",
+      "value": 38.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2011",
+      "value": 38.6,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2012",
+      "value": 38.9,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2013",
+      "value": 38.2,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2014",
+      "value": 38.7,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2015",
+      "value": 38.9,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2016",
+      "value": 38.1,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2017",
+      "value": 37.6,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2018",
+      "value": 38.3,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2019",
+      "value": 38.1,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2020",
+      "value": 38.3,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2021",
+      "value": 38.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2022",
+      "value": 38.5,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2023",
+      "value": 38.4,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2024",
+      "value": 38.7,
+      "status": "",
+      "decimals": 1
+    },
+    {
+      "refDate": "2025",
+      "value": 38.5,
+      "status": "",
+      "decimals": 1
+    }
+  ]
+}
