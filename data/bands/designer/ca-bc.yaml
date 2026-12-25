@@ -1,29 +1,32 @@
 role: designer
 location: ca-bc
 currency: CAD
-confidence: unverified
-sources:
-  - name: earlier estimate — unverified
-    asOf: 2026-12-01
-    verified: false
 levels:
   L2:
-    p25: 72100
-    p50: 84975
-    p75: 97850
+    p25: 49862
+    p50: 54690
+    p75: 59008
   L3:
-    p25: 97850
-    p50: 113300
-    p75: 128750
+    p25: 59008
+    p50: 62308
+    p75: 65607
   L4:
-    p25: 128750
-    p50: 146775
-    p75: 164800
+    p25: 65607
+    p50: 68907
+    p75: 79114
   L5:
-    p25: 164800
-    p50: 185400
-    p75: 206000
+    p25: 79114
+    p50: 89320
+    p75: 99527
   L6:
-    p25: 206000
-    p50: 231750
-    p75: 257500
+    p25: 99527
+    p50: 105612
+    p75: 109637
+confidence: low
+sources:
+  - name: Derived from ESDC Job Bank wages 2026 — Web designers (NOC 21233), British Columbia
+    url: https://open.canada.ca/data/en/dataset/adad580f-76b0-4502-bd05-20c125de9116
+    asOf: 2025-12-31
+    verified: true
+    sample: "Job Bank hourly wage percentiles for NOC 21233 in British Columbia (Labour Force Survey, reference period 2024-2025); the published low and high wage are the 10th and 90th percentiles in most cases, and the published quartiles are the 25th and 75th; converted to annual at 52 weeks x 38.6 hours per week (Statistics Canada table 14-10-0408-01, average usual main-job hours, British Columbia, occupation group [212]: 38.7 (2024) and 38.5 (2025), pooled); employment 2100 (Employment and Social Development Canada, 3-Year Employment Outlooks 2026-2028, British Columbia); retrieved 2026-12-25; level bands are slices of the whole-occupation distribution (model occupation-slices-v1). Contains information licensed under the Open Government Licence – Canada (https://open.canada.ca/en/open-government-licence-canada). Source: Employment and Social Development Canada, Job Bank wage data (derived from the Statistics Canada Labour Force Survey, 2024-2025) and Employment Outlooks; adapted from Statistics Canada, Labour Force Survey, 2024-2025. This does not constitute an endorsement by Statistics Canada of this product. Adapted by GlobalComp (hourly wage percentiles converted to annual, and level bands are our slices of the occupation's distribution); not endorsed by Employment and Social Development Canada or Statistics Canada."
+levelMapping: "Model occupation-slices-v1: the source has no seniority levels, so each level is an assumed slice of the occupation's wage distribution (percentiles L2=P12.5–P27.5, L3=P27.5–P42.5, L4=P42.5–P57.5, L5=P57.5–P72.5, L6=P72.5–P87.5), interpolated between the published P10/P25/P50/P75/P90."

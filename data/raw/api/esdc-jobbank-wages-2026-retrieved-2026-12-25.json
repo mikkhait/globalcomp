@@ -1,0 +1,171 @@
+{
+  "help": "https://open.canada.ca/data/api/3/action/help_show?name=datastore_search",
+  "success": true,
+  "result": {
+    "filters": {
+      "prov": "BC",
+      "ER_Code_Code_RE": "ER59",
+      "NOC_CNP": [
+        "NOC_21231",
+        "NOC_21233"
+      ]
+    },
+    "include_total": true,
+    "limit": 100,
+    "records_format": "objects",
+    "resource_id": "d40ef986-af07-4682-8f7f-43f019a6e588",
+    "total_estimation_threshold": null,
+    "records": [
+      {
+        "_id": 7729,
+        "NOC_CNP": "NOC_21231",
+        "NOC_Title_eng": "Software engineers and designers",
+        "NOC_Title_fra": "Ingénieurs/ingénieures et concepteurs/conceptrices en logiciel",
+        "prov": "BC",
+        "ER_Code_Code_RE": "ER59",
+        "ER_Name": "British Columbia",
+        "Nom_RE": "Colombie-Britannique",
+        "Low_Wage_Salaire_Minium": "35.38",
+        "Median_Wage_Salaire_Median": "57.88",
+        "High_Wage_Salaire_Maximal": "96.15",
+        "Average_Wage_Salaire_Moyen": "63.96",
+        "Quartile1_Wage_Salaire_Quartile1": "46.15",
+        "Quartile3_Wage_Salaire_Quartile3": "76.92",
+        "Source2026_NHQ": "LFS 2024-25 PR NOC5",
+        "Data_Source_E": "Labour Force Survey",
+        "Data_Source_F": "Enquête sur la population active",
+        "Reference_Period": "2024-2025",
+        "Revision_Date_Date_revision": "2026-11-18",
+        "Annual_Wage_Flag_Salaire_annuel": "0",
+        "Wage_Comment_E": null,
+        "Wage_Comment_F": null,
+        "EmployeesWithNonWageBen_Pct": "97.7"
+      },
+      {
+        "_id": 7901,
+        "NOC_CNP": "NOC_21233",
+        "NOC_Title_eng": "Web designers",
+        "NOC_Title_fra": "Concepteurs/conceptrices Web",
+        "prov": "BC",
+        "ER_Code_Code_RE": "ER59",
+        "ER_Name": "British Columbia",
+        "Nom_RE": "Colombie-Britannique",
+        "Low_Wage_Salaire_Minium": "24.04",
+        "Median_Wage_Salaire_Median": "34.33",
+        "High_Wage_Salaire_Maximal": "55.29",
+        "Average_Wage_Salaire_Moyen": "39.27",
+        "Quartile1_Wage_Salaire_Quartile1": "28.85",
+        "Quartile3_Wage_Salaire_Quartile3": "51.28",
+        "Source2026_NHQ": "LFS 2024-25 PR NOC5",
+        "Data_Source_E": "Labour Force Survey",
+        "Data_Source_F": "Enquête sur la population active",
+        "Reference_Period": "2024-2025",
+        "Revision_Date_Date_revision": "2026-11-18",
+        "Annual_Wage_Flag_Salaire_annuel": "0",
+        "Wage_Comment_E": null,
+        "Wage_Comment_F": null,
+        "EmployeesWithNonWageBen_Pct": null
+      }
+    ],
+    "fields": [
+      {
+        "id": "_id",
+        "type": "int"
+      },
+      {
+        "id": "NOC_CNP",
+        "type": "text"
+      },
+      {
+        "id": "NOC_Title_eng",
+        "type": "text"
+      },
+      {
+        "id": "NOC_Title_fra",
+        "type": "text"
+      },
+      {
+        "id": "prov",
+        "type": "text"
+      },
+      {
+        "id": "ER_Code_Code_RE",
+        "type": "text"
+      },
+      {
+        "id": "ER_Name",
+        "type": "text"
+      },
+      {
+        "id": "Nom_RE",
+        "type": "text"
+      },
+      {
+        "id": "Low_Wage_Salaire_Minium",
+        "type": "text"
+      },
+      {
+        "id": "Median_Wage_Salaire_Median",
+        "type": "text"
+      },
+      {
+        "id": "High_Wage_Salaire_Maximal",
+        "type": "text"
+      },
+      {
+        "id": "Average_Wage_Salaire_Moyen",
+        "type": "text"
+      },
+      {
+        "id": "Quartile1_Wage_Salaire_Quartile1",
+        "type": "text"
+      },
+      {
+        "id": "Quartile3_Wage_Salaire_Quartile3",
+        "type": "text"
+      },
+      {
+        "id": "Source2026_NHQ",
+        "type": "text"
+      },
+      {
+        "id": "Data_Source_E",
+        "type": "text"
+      },
+      {
+        "id": "Data_Source_F",
+        "type": "text"
+      },
+      {
+        "id": "Reference_Period",
+        "type": "text"
+      },
+      {
+        "id": "Revision_Date_Date_revision",
+        "type": "text"
+      },
+      {
+        "id": "Annual_Wage_Flag_Salaire_annuel",
+        "type": "text"
+      },
+      {
+        "id": "Wage_Comment_E",
+        "type": "text"
+      },
+      {
+        "id": "Wage_Comment_F",
+        "type": "text"
+      },
+      {
+        "id": "EmployeesWithNonWageBen_Pct",
+        "type": "text"
+      }
+    ],
+    "_links": {
+      "start": "/api/action/datastore_search?resource_id=d40ef986-af07-4682-8f7f-43f019a6e588&filters=%7B%22prov%22%3A%22BC%22%2C%22ER_Code_Code_RE%22%3A%22ER59%22%2C%22NOC_CNP%22%3A%5B%22NOC_21231%22%2C%22NOC_21233%22%5D%7D&limit=100",
+      "next": "/api/action/datastore_search?resource_id=d40ef986-af07-4682-8f7f-43f019a6e588&filters=%7B%22prov%22%3A%22BC%22%2C%22ER_Code_Code_RE%22%3A%22ER59%22%2C%22NOC_CNP%22%3A%5B%22NOC_21231%22%2C%22NOC_21233%22%5D%7D&limit=100&offset=100"
+    },
+    "total": 2,
+    "total_was_estimated": false
+  }
+}

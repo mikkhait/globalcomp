@@ -1,0 +1,32 @@
+kind: percentiles
+source:
+  name: ESDC Job Bank wages 2026 — Web designers (NOC 21233), British Columbia
+  url: https://open.canada.ca/data/en/dataset/adad580f-76b0-4502-bd05-20c125de9116
+  asOf: 2025-12-31
+  verified: true
+  sample: "Job Bank hourly wage percentiles for NOC 21233 in British Columbia (Labour Force Survey, reference period 2024-2025); the published low and high wage are the 10th and 90th percentiles in most cases, and the published quartiles are the 25th and 75th; converted to annual at 52 weeks x 38.6 hours per week (Statistics Canada table 14-10-0408-01, average usual main-job hours, British Columbia, occupation group [212]: 38.7 (2024) and 38.5 (2025), pooled); employment 2100 (Employment and Social Development Canada, 3-Year Employment Outlooks 2026-2028, British Columbia)"
+role: designer
+location: ca-bc
+currency: CAD
+occupation:
+  system: NOC
+  code: "21233"
+  title: Web designers
+  match: direct
+  note: The Statistics Canada SOC 2018 -> NOC 2021 concordance maps 15-1255 Web and Digital Interface Designers, the occupation the US bands use, to this unit group (and to 21234 Web developers and programmers, the programming half of that occupation). 52120 Graphic designers and illustrators covers part of the same market.
+unit: annual
+employment: 2100
+points:
+  p10: 48253
+  p25: 57908
+  p50: 68907
+  p75: 102929
+  p90: 110978
+retrieval:
+  method: open.canada.ca CKAN DataStore API (https://open.canada.ca/data/api/action/datastore_search, resource d40ef986-af07-4682-8f7f-43f019a6e588), prov=BC ER_Code_Code_RE=ER59 NOC_CNP=NOC_21231/NOC_21233; employment from the 3-Year Employment Outlooks workbook (https://open.canada.ca/data/dataset/b0e112e9-cf53-4e79-8838-23cd98debe5b/resource/a56b300c-ac86-44b3-ad83-a4c2ea989a50/download/20262028_outlook_n21_en_261214.xlsx); annual hours factor from Statistics Canada table 14-10-0408-01 (product 14100408, vector v1481235964, coordinate 11.10.17.1), read from the table's bulk CSV download (https://www150.statcan.gc.ca/n1/tbl/csv/14100408-eng.zip); stored unmodified under data/raw/api/
+  seriesIds:
+    - Job Bank Wages 2026 / prov=BC / ER_Code_Code_RE=ER59 / NOC_CNP=NOC_21233
+    - ESDC Employment Outlooks 2026-2028 / NOC_21233 / British Columbia
+    - Statistics Canada 14-10-0408-01 / vector v1481235964 / 11.10.17.1
+  retrievedOn: 2026-12-25
+  notice: "Contains information licensed under the Open Government Licence – Canada (https://open.canada.ca/en/open-government-licence-canada). Source: Employment and Social Development Canada, Job Bank wage data (derived from the Statistics Canada Labour Force Survey, 2024-2025) and Employment Outlooks; adapted from Statistics Canada, Labour Force Survey, 2024-2025. This does not constitute an endorsement by Statistics Canada of this product. Adapted by GlobalComp (hourly wage percentiles converted to annual, and level bands are our slices of the occupation's distribution); not endorsed by Employment and Social Development Canada or Statistics Canada."
